@@ -14,10 +14,11 @@
 
 ///|
 /// Parsed head table (subset).
+#derive(Eq, Debug, ToJson)
 pub struct HeadTable {
   units_per_em : Int32
   index_to_loc_format : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Parse head table bytes.

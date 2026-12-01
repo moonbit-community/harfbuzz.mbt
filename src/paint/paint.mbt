@@ -14,6 +14,7 @@
 
 ///|
 /// COLRv1 paint graph nodes.
+#derive(Debug, ToJson)
 pub(all) enum Paint {
   ColrLayers(Int32, Int32)
   Solid(Int32, Int32, VarIdx?)
@@ -33,4 +34,4 @@ pub(all) enum Paint {
   Skew(Int32, Int32, VarIdx?, Paint)
   SkewAroundCenter(Int32, Int32, Int32, Int32, VarIdx?, Paint)
   Composite(Int32, Paint, Paint)
-} derive(Debug, ToJson)
+}

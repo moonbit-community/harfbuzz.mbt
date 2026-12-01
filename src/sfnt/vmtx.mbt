@@ -14,10 +14,11 @@
 
 ///|
 /// Parsed vmtx table (subset).
+#derive(Debug, ToJson)
 pub struct VmtxTable {
   advances : Array[Int32]
   tsbs : Array[Int32]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parse vmtx table bytes.

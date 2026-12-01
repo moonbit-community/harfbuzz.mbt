@@ -14,18 +14,20 @@
 
 ///|
 /// Meta record entry.
+#derive(Debug, ToJson)
 pub struct MetaRecord {
   tag : @common.Tag
   data : Bytes
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parsed meta table.
+#derive(Debug, ToJson)
 pub struct MetaTable {
   version : Int32
   flags : Int32
   records : Array[MetaRecord]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parse meta table bytes.

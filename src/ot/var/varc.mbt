@@ -13,6 +13,7 @@
 // limitations under the License.
 
 ///|
+#derive(Debug, ToJson)
 pub struct VarcTable {
   version : Int32
   coverage_offset : Int32
@@ -21,24 +22,26 @@ pub struct VarcTable {
   axis_indices_offset : Int32
   glyph_records_offset : Int32
   data : Bytes
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub enum VarcCondition {
   AxisRange(Int32, Int32, Int32)
   Value(Int32, Int32)
   And(Array[VarcCondition])
   Or(Array[VarcCondition])
   Not(VarcCondition)
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 struct CffIndex {
   count : Int32
   off_size : Int32
   offsets : Array[Int32]
   data : Bytes
-} derive(Debug, ToJson)
+}
 
 ///|
 fn validate_offset(offset : Int32, length : Int32) -> Result[Unit, VarError] {

@@ -14,6 +14,7 @@
 
 ///|
 /// COLR table (v0/v1) parsed data.
+#derive(Debug, ToJson)
 pub struct ColrTable {
   version : Int32
   base_glyphs : Array[ColrBaseGlyph]
@@ -24,7 +25,7 @@ pub struct ColrTable {
   var_idx_map : @ot_var.DeltaSetIndexMap?
   var_store : @ot_var.ItemVariationStore?
   data : BytesView
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parse COLR table data.

@@ -13,32 +13,37 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct SparseVarRegionAxis {
   axis_index : Int32
   axis : VarRegionAxis
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct SparseVariationRegion {
   axes : Array[SparseVarRegionAxis]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct SparseVarRegionList {
   regions : Array[SparseVariationRegion]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct MultiVarData {
   region_indices : Array[Int32]
   delta_sets : CffIndex
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct MultiItemVariationStore {
   region_list : SparseVarRegionList
   data_sets : Array[MultiVarData]
-} derive(Debug, ToJson)
+}
 
 ///|
 fn SparseVariationRegion::evaluate(

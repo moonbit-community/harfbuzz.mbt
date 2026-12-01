@@ -17,11 +17,12 @@ let f16dot16_scale : Double = 1.0 / 65536.0
 
 ///|
 /// Track table entry.
+#derive(Eq, Debug, ToJson)
 pub(all) struct TrackTableEntry {
   track : Int32
   name_id : Int32
   values : Array[Int32]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 fn TrackTableEntry::track_value(self : TrackTableEntry) -> Double {
@@ -95,10 +96,11 @@ fn TrackTableEntry::value_for_size(
 
 ///|
 /// Track data for a direction.
+#derive(Eq, Debug, ToJson)
 pub(all) struct TrackData {
   track_table : Array[TrackTableEntry]
   size_table : Array[Int32]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 fn TrackData::tracking(
@@ -137,12 +139,13 @@ fn TrackData::tracking(
 
 ///|
 /// Parsed trak table.
+#derive(Eq, Debug, ToJson)
 pub struct TrakTable {
   version : Int32
   format : Int32
   horiz : TrackData?
   vert : TrackData?
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Parse a trak table.

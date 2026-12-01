@@ -14,85 +14,96 @@
 
 ///|
 /// Base coordinate formats.
+#derive(Debug, ToJson)
 pub enum BaseCoord {
   Format1(Int32)
   Format2(Int32, Int32, Int32)
   Format3(Int32, Int32)
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Feature min/max record.
+#derive(Debug, ToJson)
 pub struct FeatMinMaxRecord {
   tag : @common.Tag
   min_coord : BaseCoord?
   max_coord : BaseCoord?
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Min/max table.
+#derive(Debug, ToJson)
 pub struct MinMax {
   min_coord : BaseCoord?
   max_coord : BaseCoord?
   records : Array[FeatMinMaxRecord]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Base values table.
+#derive(Debug, ToJson)
 pub struct BaseValues {
   default_index : Int32
   base_coords : Array[BaseCoord?]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Base language system record.
+#derive(Debug, ToJson)
 pub struct BaseLangSysRecord {
   tag : @common.Tag
   min_max : MinMax?
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Base script table.
+#derive(Debug, ToJson)
 pub struct BaseScript {
   base_values : BaseValues?
   default_min_max : MinMax?
   lang_sys_records : Array[BaseLangSysRecord]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Base script record.
+#derive(Debug, ToJson)
 pub struct BaseScriptRecord {
   tag : @common.Tag
   base_script : BaseScript?
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Base script list.
+#derive(Debug, ToJson)
 pub struct BaseScriptList {
   records : Array[BaseScriptRecord]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Base tag list.
+#derive(Debug, ToJson)
 pub struct BaseTagList {
   tags : Array[@common.Tag]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Axis table.
+#derive(Debug, ToJson)
 pub struct Axis {
   base_tags : BaseTagList?
   base_scripts : BaseScriptList?
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parsed BASE table.
+#derive(Debug, ToJson)
 pub struct BaseTable {
   major_version : Int32
   minor_version : Int32
   h_axis : Axis?
   v_axis : Axis?
   var_store_offset : Int32?
-} derive(Debug, ToJson)
+}
 
 ///|
 fn parse_base_coord(

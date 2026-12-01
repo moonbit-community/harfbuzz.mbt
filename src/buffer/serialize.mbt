@@ -13,17 +13,19 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum BufferSerializeFormat {
   Invalid
   Text
   Json
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum BufferSerializeMode {
   Glyphs
   Unicode
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn BufferSerializeMode::from_string(
@@ -34,7 +36,7 @@ pub fn BufferSerializeMode::from_string(
     return Glyphs
   }
   let max_len = if len < 0 || len > s.length() { s.length() } else { len }
-  let sb = StringBuilder(size_hint=max_len)
+  let sb = StringBuilder(capacity=max_len)
   let mut count = 0
   for c in s {
     if count >= max_len {
@@ -60,7 +62,7 @@ pub fn BufferSerializeFormat::from_string(
     return Invalid
   }
   let max_len = if len < 0 || len > s.length() { s.length() } else { len }
-  let sb = StringBuilder(size_hint=max_len)
+  let sb = StringBuilder(capacity=max_len)
   let mut count = 0
   for c in s {
     if count >= max_len {
@@ -113,7 +115,7 @@ fn format_hex(value : UInt32, min_width : Int32) -> String {
     digits.push('0')
   }
   let len = digits.length()
-  let sb = StringBuilder(size_hint=len)
+  let sb = StringBuilder(capacity=len)
   for i in 0..<len {
     let idx = len - 1 - i
     sb.write_char(digits[idx])

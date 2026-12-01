@@ -233,9 +233,7 @@ fn decode3_11_7_14_3(v : UInt32) -> UInt32 {
 
 ///|
 fn encode3_u64(a : UInt32, b : UInt32, c : UInt32) -> UInt64 {
-  (UInt64::extend_uint(a) << 42) |
-  (UInt64::extend_uint(b) << 21) |
-  UInt64::extend_uint(c)
+  (a.to_uint64() << 42) | (b.to_uint64() << 21) | c.to_uint64()
 }
 
 ///|
@@ -245,13 +243,13 @@ fn decode3_1(v : UInt64) -> UInt32 {
 
 ///|
 fn decode3_2(v : UInt64) -> UInt32 {
-  let mask = UInt64::extend_uint(0x1FFFFFU)
+  let mask = 0x1FFFFFU.to_uint64()
   ((v >> 21) & mask).to_uint()
 }
 
 ///|
 fn decode3_3(v : UInt64) -> UInt32 {
-  let mask = UInt64::extend_uint(0x1FFFFFU)
+  let mask = 0x1FFFFFU.to_uint64()
   (v & mask).to_uint()
 }
 
@@ -539,6 +537,7 @@ pub fn is_emoji_component(u : UInt32) -> Bool {
 }
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub enum SpaceFallbackType {
   NotSpace
   SpaceEm
@@ -553,7 +552,7 @@ pub enum SpaceFallbackType {
   SpaceFigure
   SpacePunctuation
   SpaceNarrow
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Return space fallback type for a codepoint (subset of Zs, excluding OGHAM SPACE MARK).

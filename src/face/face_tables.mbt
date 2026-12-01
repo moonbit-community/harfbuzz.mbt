@@ -13,13 +13,14 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug, ToJson)
 suberror FaceTableError {
   TableNotFound
   TableError(@sfnt.SfntError)
   InvalidFaceIndex
   UnexpectedEof
   InvalidFormat
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 fn read_u32(data : BytesView, offset : Int32) -> Result[Int32, FaceTableError] {

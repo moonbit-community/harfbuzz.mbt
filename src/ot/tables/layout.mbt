@@ -13,33 +13,37 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub suberror OtLayoutError {
   UnexpectedEof
   InvalidFormat
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Layout table header (GSUB/GPOS shared).
+#derive(Eq, Debug, ToJson)
 pub struct LayoutHeader {
   version : UInt32
   script_list_offset : Int32
   feature_list_offset : Int32
   lookup_list_offset : Int32
   feature_variations_offset : Int32?
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Script record entry (offset from table start).
+#derive(Eq, Debug, ToJson)
 pub struct ScriptRecord {
   tag : @common.Tag
   offset : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Script list table.
+#derive(Eq, Debug, ToJson)
 pub struct ScriptList {
   records : Array[ScriptRecord]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 pub fn ScriptList::records(self : ScriptList) -> ArrayView[ScriptRecord] {
@@ -48,16 +52,18 @@ pub fn ScriptList::records(self : ScriptList) -> ArrayView[ScriptRecord] {
 
 ///|
 /// Feature record entry (offset from table start).
+#derive(Eq, Debug, ToJson)
 pub struct FeatureRecord {
   tag : @common.Tag
   offset : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Feature list table.
+#derive(Eq, Debug, ToJson)
 pub struct FeatureList {
   records : Array[FeatureRecord]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 pub fn FeatureList::records(self : FeatureList) -> ArrayView[FeatureRecord] {
@@ -66,9 +72,10 @@ pub fn FeatureList::records(self : FeatureList) -> ArrayView[FeatureRecord] {
 
 ///|
 /// Lookup list table (offsets from table start).
+#derive(Eq, Debug, ToJson)
 pub struct LookupList {
   offsets : Array[Int32]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 pub fn LookupList::offsets(self : LookupList) -> ArrayView[Int32] {
@@ -77,13 +84,14 @@ pub fn LookupList::offsets(self : LookupList) -> ArrayView[Int32] {
 
 ///|
 /// Parsed layout table (GSUB/GPOS shared).
+#derive(Debug, ToJson)
 pub struct LayoutTable {
   data : BytesView
   header : LayoutHeader
   script_list : ScriptList
   feature_list : FeatureList
   lookup_list : LookupList
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn LayoutTable::header(self : LayoutTable) -> LayoutHeader {
@@ -321,9 +329,10 @@ fn resolve_lang_sys_features(
 
 ///|
 /// GSUB table wrapper.
+#derive(Debug, ToJson)
 pub struct GsubTable {
   layout : LayoutTable
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn GsubTable::parse(blob : @blob.Blob) -> Result[GsubTable, OtLayoutError] {
@@ -340,9 +349,10 @@ pub fn GsubTable::layout(self : GsubTable) -> LayoutTable {
 
 ///|
 /// GPOS table wrapper.
+#derive(Debug, ToJson)
 pub struct GposTable {
   layout : LayoutTable
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn GposTable::parse(blob : @blob.Blob) -> Result[GposTable, OtLayoutError] {

@@ -14,13 +14,14 @@
 
 ///|
 /// Current drawing state.
+#derive(Debug, ToJson)
 pub struct DrawState {
   mut path_open : Bool
   mut path_start_x : Double
   mut path_start_y : Double
   mut current_x : Double
   mut current_y : Double
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn DrawState::new() -> DrawState {
@@ -461,12 +462,13 @@ pub fn[T] DrawSession::close_path(self : DrawSession[T]) -> Unit {
 
 ///|
 /// Bounding box builder for draw callbacks.
+#derive(Debug, ToJson)
 pub struct DrawExtents {
   mut xmin : Double
   mut ymin : Double
   mut xmax : Double
   mut ymax : Double
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn DrawExtents::new() -> DrawExtents {

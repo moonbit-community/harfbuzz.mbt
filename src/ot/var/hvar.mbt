@@ -13,12 +13,13 @@
 // limitations under the License.
 
 ///|
+#derive(Debug, ToJson)
 pub struct HvarTable {
   var_store : ItemVariationStore
   adv_map : DeltaSetIndexMap?
   lsb_map : DeltaSetIndexMap?
   rsb_map : DeltaSetIndexMap?
-} derive(Debug, ToJson)
+}
 
 ///|
 fn parse_map_optional(

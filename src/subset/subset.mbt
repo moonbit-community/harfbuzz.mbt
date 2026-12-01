@@ -13,6 +13,7 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug, ToJson)
 suberror SubsetError {
   Face(@face.FaceTableError)
   Sfnt(@sfnt.SfntError)
@@ -20,12 +21,13 @@ suberror SubsetError {
   Cff(@ot_cff.CffError)
   Unsupported(String)
   InvalidInput(String)
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct SubsetInput {
   codepoints : Array[UInt32]
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn SubsetInput::from_codepoints(codepoints : Array[UInt32]) -> SubsetInput {
@@ -55,12 +57,13 @@ fn expand_bidi_codepoints(codepoints : Array[UInt32]) -> Array[UInt32] {
 }
 
 ///|
+#derive(Debug, ToJson)
 pub struct SubsetPlan {
   glyphs : Array[UInt32]
   old_to_new : Array[Int32]
   codepoint_map : Array[(UInt32, Int32)]
   gsub_mask : Array[Bool]
-} derive(Debug, ToJson)
+}
 
 ///|
 let tag_head : @common.Tag = @common.Tag::from_chars('h', 'e', 'a', 'd')

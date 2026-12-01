@@ -14,14 +14,16 @@
 
 ///|
 /// Kern pair record (format 0).
+#derive(Eq, Debug, ToJson)
 pub struct KernPair {
   left : UInt32
   right : UInt32
   value : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Parsed kern subtable (format 0/2).
+#derive(Debug, ToJson)
 pub struct KernSubtable {
   format : Int32
   horizontal : Bool
@@ -31,28 +33,31 @@ pub struct KernSubtable {
   pairs : Array[KernPair]
   format2 : KernSubtableFormat2?
   format3 : KernSubtableFormat3?
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Kern class table (format 2).
+#derive(Debug, ToJson)
 pub struct KernClassTable {
   first_glyph : Int32
   classes : Array[Int32]
   class_count : Int32
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Kern subtable format 2 (class-based).
+#derive(Debug, ToJson)
 pub struct KernSubtableFormat2 {
   row_width : Int32
   left : KernClassTable
   right : KernClassTable
   right_class_count : Int32
   values : Array[Int32]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Kern subtable format 3 (class-based, byte indices).
+#derive(Debug, ToJson)
 pub struct KernSubtableFormat3 {
   glyph_count : Int32
   kern_value_count : Int32
@@ -62,13 +67,14 @@ pub struct KernSubtableFormat3 {
   left_class : Array[Int32]
   right_class : Array[Int32]
   kern_index : Array[Int32]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parsed kern table (subset).
+#derive(Debug, ToJson)
 pub struct KernTable {
   subtables : Array[KernSubtable]
-} derive(Debug, ToJson)
+}
 
 ///|
 fn parse_kern_subtable_format0(

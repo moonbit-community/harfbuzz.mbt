@@ -14,13 +14,14 @@
 
 ///|
 /// Face holds font data and basic metadata.
+#derive(Debug, ToJson)
 pub struct Face {
   blob : @blob.Blob
   mut index : Int32
   mut upem : Int32
   mut glyph_count : Int32
   mut tables : Map[@common.Tag, @blob.Blob]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Return the number of faces in a blob.

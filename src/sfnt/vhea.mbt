@@ -14,9 +14,10 @@
 
 ///|
 /// Parsed vhea table (subset).
+#derive(Eq, Debug, ToJson)
 pub struct VheaTable {
   number_of_vmetrics : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Parse vhea table bytes.

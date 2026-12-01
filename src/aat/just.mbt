@@ -14,21 +14,23 @@
 
 ///|
 /// Parsed justification header (shallow).
+#derive(Debug, ToJson)
 pub struct JustificationHeader {
   class_table_offset : Int32
   wdc_table_offset : Int32
   pc_table_offset : Int32
   lookup : LookupTable?
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parsed just table (shallow).
+#derive(Debug, ToJson)
 pub struct JustTable {
   version : Int32
   format : Int32
   horiz : JustificationHeader?
   vert : JustificationHeader?
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn JustTable::has_data(self : JustTable) -> Bool {

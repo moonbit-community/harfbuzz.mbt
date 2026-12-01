@@ -13,16 +13,18 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub suberror VarError {
   UnexpectedEof
   InvalidFormat
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct AxisCoord {
   tag : @common.Tag
   value : Double
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 pub fn AxisCoord::new(tag : @common.Tag, value : Double) -> AxisCoord {

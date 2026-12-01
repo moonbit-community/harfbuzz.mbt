@@ -14,96 +14,109 @@
 
 ///|
 /// Math value record with optional device table offset.
+#derive(Eq, Debug, ToJson)
 pub struct MathValueRecord {
   value : Int32
   device_offset : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Math constants table.
+#derive(Debug, ToJson)
 pub struct MathConstants {
   percent_scale_down : Array[Int32]
   min_height : Array[Int32]
   math_values : Array[MathValueRecord]
   radical_degree_bottom_raise_percent : Int32
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Italics correction info.
+#derive(Debug, ToJson)
 pub struct MathItalicsCorrectionInfo {
   coverage_offset : Int32
   records : Array[MathValueRecord]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Top accent attachment info.
+#derive(Debug, ToJson)
 pub struct MathTopAccentAttachment {
   coverage_offset : Int32
   records : Array[MathValueRecord]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Math kern table.
+#derive(Debug, ToJson)
 pub struct MathKern {
   height_count : Int32
   records : Array[MathValueRecord]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Math kern info record (four corners).
+#derive(Debug, ToJson)
 pub struct MathKernInfoRecord {
   math_kerns : Array[MathKern?]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Math kern info table.
+#derive(Debug, ToJson)
 pub struct MathKernInfo {
   coverage_offset : Int32
   records : Array[MathKernInfoRecord]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Math glyph info table.
+#derive(Debug, ToJson)
 pub struct MathGlyphInfo {
   italics_correction : MathItalicsCorrectionInfo?
   top_accent_attachment : MathTopAccentAttachment?
   extended_shape_coverage_offset : Int32
   math_kern_info : MathKernInfo?
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Math glyph variant record.
+#derive(Debug, ToJson)
 pub struct MathGlyphVariantRecord {
   variant_glyph : Int32
   advance : Int32
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Math glyph part record.
+#derive(Debug, ToJson)
 pub struct MathGlyphPartRecord {
   glyph : Int32
   start_connector_length : Int32
   end_connector_length : Int32
   full_advance : Int32
   flags : Int32
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Math glyph assembly table.
+#derive(Debug, ToJson)
 pub struct MathGlyphAssembly {
   italics_correction : MathValueRecord
   parts : Array[MathGlyphPartRecord]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Math glyph construction table.
+#derive(Debug, ToJson)
 pub struct MathGlyphConstruction {
   glyph_assembly : MathGlyphAssembly?
   variants : Array[MathGlyphVariantRecord]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Math variants table.
+#derive(Debug, ToJson)
 pub struct MathVariants {
   min_connector_overlap : Int32
   vert_coverage_offset : Int32
@@ -111,17 +124,18 @@ pub struct MathVariants {
   vert_glyph_count : Int32
   horiz_glyph_count : Int32
   constructions : Array[MathGlyphConstruction?]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parsed MATH table.
+#derive(Debug, ToJson)
 pub struct MathTable {
   major_version : Int32
   minor_version : Int32
   constants : MathConstants?
   glyph_info : MathGlyphInfo?
   variants : MathVariants?
-} derive(Debug, ToJson)
+}
 
 ///|
 fn read_math_value_record(

@@ -14,6 +14,7 @@
 
 ///|
 /// Parsed post table (subset).
+#derive(Debug, ToJson)
 pub struct PostTable {
   version : Int32
   italic_angle : Int32
@@ -26,7 +27,7 @@ pub struct PostTable {
   max_mem_type1 : Int32
   glyph_name_indices : Array[Int32]?
   custom_names : Array[Bytes]?
-} derive(Debug, ToJson)
+}
 
 ///|
 fn read_i32(data : BytesView, offset : Int32) -> Result[Int32, SfntError] {

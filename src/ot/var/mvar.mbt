@@ -13,16 +13,18 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct MvarRecord {
   tag : @common.Tag
   var_idx : UInt32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct MvarTable {
   records : Array[MvarRecord]
   var_store : ItemVariationStore
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn MvarTable::parse(data : BytesView) -> Result[MvarTable, VarError] {

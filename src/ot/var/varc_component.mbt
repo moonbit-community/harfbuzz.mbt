@@ -13,6 +13,7 @@
 // limitations under the License.
 
 ///|
+#derive(Debug, ToJson)
 pub struct VarcTransform {
   translate_x : Double
   translate_y : Double
@@ -23,7 +24,7 @@ pub struct VarcTransform {
   skew_y : Double
   tcenter_x : Double
   tcenter_y : Double
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn VarcTransform::apply_to_point(
@@ -98,6 +99,7 @@ fn max4(a : Double, b : Double, c : Double, d : Double) -> Double {
 }
 
 ///|
+#derive(Debug, ToJson)
 pub struct VarcComponent {
   glyph : Int32
   visible : Bool
@@ -105,7 +107,7 @@ pub struct VarcComponent {
   axis_values : Array[Double]
   coords : Array[Int32]
   transform : VarcTransform
-} derive(Debug, ToJson)
+}
 
 ///|
 priv struct VarcTransformRaw {

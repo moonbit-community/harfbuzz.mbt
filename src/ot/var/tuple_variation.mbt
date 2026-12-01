@@ -13,13 +13,14 @@
 // limitations under the License.
 
 ///|
+#derive(Debug, ToJson)
 struct TupleHeader {
   data_size : Int32
   tuple_index : Int32
   peak : Array[Int32]
   start : Array[Int32]?
   end : Array[Int32]?
-} derive(Debug, ToJson)
+}
 
 ///|
 fn TupleHeader::has_private_points(self : TupleHeader) -> Bool {
@@ -27,6 +28,7 @@ fn TupleHeader::has_private_points(self : TupleHeader) -> Bool {
 }
 
 ///|
+#derive(Debug, ToJson)
 pub struct TupleVariation {
   peak : Array[Int32]
   start : Array[Int32]?
@@ -34,7 +36,7 @@ pub struct TupleVariation {
   indices : Array[Int32]?
   deltas_x : Array[Int32]
   deltas_y : Array[Int32]?
-} derive(Debug, ToJson)
+}
 
 ///|
 fn coord_at(coords : Array[Int32], index : Int32) -> Int32 {
@@ -102,6 +104,7 @@ pub fn TupleVariation::scalar(
 }
 
 ///|
+#derive(Debug, ToJson)
 pub struct TupleVariationData {
   axis_count : Int32
   tuple_headers : Array[TupleHeader]
@@ -109,7 +112,7 @@ pub struct TupleVariationData {
   shared_points_size : Int32
   data_offset : Int32
   data : Bytes
-} derive(Debug, ToJson)
+}
 
 ///|
 fn clone_int_array(values : Array[Int32]) -> Array[Int32] {

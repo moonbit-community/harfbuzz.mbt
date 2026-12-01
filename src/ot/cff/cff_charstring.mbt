@@ -13,12 +13,13 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct CffBounds {
   x_min : Double
   y_min : Double
   x_max : Double
   y_max : Double
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 priv struct CffBoundsBuilder {

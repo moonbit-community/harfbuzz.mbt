@@ -14,18 +14,20 @@
 
 ///|
 /// HDMX device record.
+#derive(Debug, ToJson)
 pub struct HdmxRecord {
   pixel_size : Int32
   max_width : Int32
   widths : Array[Int32]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parsed hdmx table.
+#derive(Debug, ToJson)
 pub struct HdmxTable {
   version : Int32
   records : Array[HdmxRecord]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parse hdmx table bytes.

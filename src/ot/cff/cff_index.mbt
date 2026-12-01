@@ -13,12 +13,13 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct CffIndex {
   count : Int32
   off_size : Int32
   offsets : Array[Int32]
   data : Bytes
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 pub fn parse_cff1_index(

@@ -13,11 +13,12 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub suberror ColorError {
   UnexpectedEof
   InvalidFormat
   Var(@ot_var.VarError)
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 fn read_u8_int(data : BytesView, offset : Int32) -> Result[Int32, ColorError] {

@@ -64,12 +64,13 @@ fn collect_mark_fallback_data(
 }
 
 ///|
+#derive(Debug)
 struct GlyphExtents {
   mut x_bearing : Int32
   mut y_bearing : Int32
   mut width : Int32
   mut height : Int32
-} derive(Debug)
+}
 
 ///|
 let cc_attached_below_left : Int32 = 200

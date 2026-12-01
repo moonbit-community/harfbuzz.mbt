@@ -22,12 +22,13 @@ pub let var_idx_none : VarIdx = 0xFFFFFFFFU
 
 ///|
 /// RGBA color (0..255 per channel).
+#derive(Eq, Debug, ToJson)
 pub struct Color {
   r : Int32
   g : Int32
   b : Int32
   a : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Helper to build a color from BGRA bytes.
@@ -37,19 +38,21 @@ pub fn Color::from_bgra(b : Int32, g : Int32, r : Int32, a : Int32) -> Color {
 
 ///|
 /// Color stop for gradients. Offset/alpha are raw F2DOT14 values.
+#derive(Eq, Debug, ToJson)
 pub(all) struct ColorStop {
   offset : Int32
   palette_index : Int32
   alpha : Int32
   var_idx_base : VarIdx?
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Color line for gradients. Extend is raw enum value (0..2).
+#derive(Eq, Debug)
 pub(all) struct ColorLine {
   extend_mode : Int32
   stops : Array[ColorStop]
-} derive(Eq, Debug)
+}
 
 ///|
 /// Preserve the COLR JSON key after `extend` became a language keyword.
@@ -59,6 +62,7 @@ pub impl ToJson for ColorLine with fn to_json(self) {
 
 ///|
 /// Affine transform (F16DOT16 values), with optional VarIdx base for variation.
+#derive(Eq, Debug, ToJson)
 pub(all) struct Affine2x3 {
   xx : Int32
   yx : Int32
@@ -67,4 +71,4 @@ pub(all) struct Affine2x3 {
   dx : Int32
   dy : Int32
   var_idx_base : VarIdx?
-} derive(Eq, Debug, ToJson)
+}

@@ -13,18 +13,20 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct Anchor {
   x : Int32
   y : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct AnkrTable {
   version : Int32
   lookup : LookupTable
   anchor_offset : Int32
   data : Bytes
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn AnkrTable::parse(

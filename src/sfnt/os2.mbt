@@ -14,6 +14,7 @@
 
 ///|
 /// Parsed OS/2 table (subset).
+#derive(Debug, ToJson)
 pub struct Os2Table {
   version : Int32
   weight_class : Int32
@@ -33,7 +34,7 @@ pub struct Os2Table {
   max_context : Int32?
   lower_optical_point_size : Int32?
   upper_optical_point_size : Int32?
-} derive(Debug, ToJson)
+}
 
 ///|
 fn os2_required_len(version : Int32) -> Int32 {

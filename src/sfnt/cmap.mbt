@@ -14,12 +14,13 @@
 
 ///|
 /// Parsed cmap table.
+#derive(Debug, ToJson)
 pub struct CmapTable {
   data : BytesView
   subtable_offset : Int32
   format : Int32
   variation_offset : Int32?
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parse a cmap table from its blob.

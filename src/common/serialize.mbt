@@ -13,6 +13,7 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug)
 pub enum SerializeError {
   InvalidWidth
   OutOfBounds
@@ -20,14 +21,15 @@ pub enum SerializeError {
   InvalidLink
   NegativeOffset
   VirtualOrder
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum SerializeWhence {
   Head
   Tail
   Absolute
-} derive(Eq, Debug)
+}
 
 ///|
 pub(all) struct SerializeLink {
@@ -194,9 +196,9 @@ fn serialize_objects_with_starts(
       }
     }
   }
-  let buffer = @buffer.Buffer(size_hint=total)
+  let buffer = @buffer.Buffer(capacity=total)
   for bytes in patched {
-    buffer.write_bytes(Bytes::from_array(bytes))
+    buffer.write_bytesview(Bytes::from_array(bytes))
   }
   Ok((buffer.to_bytes(), starts))
 }

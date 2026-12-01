@@ -19,6 +19,7 @@ priv struct OrderEdge {
 }
 
 ///|
+#derive(Eq, Debug)
 pub struct OverflowRecord {
   parent : Int32
   child : Int32
@@ -27,21 +28,21 @@ pub struct OverflowRecord {
   max : Int32
   width : Int32
   is_signed : Bool
-} derive(Eq, Debug)
+}
 
 ///|
-let inf_distance : Int64 = Int64::from_int(1) << 60
+let inf_distance : Int64 = 1L << 60
 
 ///|
-let space_stride : Int64 = Int64::from_int(1) << 32
+let space_stride : Int64 = 1L << 32
 
 ///|
 fn edge_weight(width : Int32, child_size : Int32) -> Int64 {
-  let size = Int64::from_int(child_size)
+  let size = child_size.to_int64()
   if width <= 0 {
     return size
   }
-  let limit = Int64::from_int(1) << (width * 8)
+  let limit = 1L << (width * 8)
   size + limit
 }
 
@@ -161,7 +162,7 @@ fn compute_shortest_dist(
   let visited : Array[Bool] = Array::make(count, false)
   for i in 0..<count {
     if indegree[i] == 0 {
-      dist[i] = Int64::from_int(0)
+      dist[i] = 0L
     }
   }
   for _ in 0..<count {
@@ -329,9 +330,9 @@ fn collect_overflows(
 ///|
 fn priority_delta(width : Int32, child_size : Int32) -> Int64 {
   if width <= 0 {
-    return Int64::from_int(1)
+    return 1L
   }
-  edge_weight(width, child_size) + Int64::from_int(1)
+  edge_weight(width, child_size) + 1L
 }
 
 ///|
@@ -348,13 +349,13 @@ pub fn repack_object_order(
     Err(err) => return Err(err)
   }
   let spaces = assign_spaces(edges)
-  let priorities : Array[Int64] = Array::make(count, Int64::from_int(0))
+  let priorities : Array[Int64] = Array::make(count, 0L)
   let mut iter = 0
   while iter < max_iterations {
     let base_dist = compute_shortest_dist(objects, edges, indegree)
-    let scores : Array[Int64] = Array::make(count, Int64::from_int(0))
+    let scores : Array[Int64] = Array::make(count, 0L)
     for i in 0..<count {
-      let space_offset = Int64::from_int(spaces[i]) * space_stride
+      let space_offset = spaces[i].to_int64() * space_stride
       scores[i] = base_dist[i] + priorities[i] + space_offset
     }
     let order = match topo_sort(edges, indegree, scores) {

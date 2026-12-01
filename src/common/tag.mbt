@@ -14,9 +14,10 @@
 
 ///|
 /// Tag identifier (four bytes).
+#derive(Eq, Debug, ToJson, Hash)
 pub struct Tag {
   value : UInt32
-} derive(Eq, Debug, ToJson, Hash)
+}
 
 ///|
 /// Construct a tag from four bytes.
@@ -77,7 +78,7 @@ pub fn Tag::bytes(self : Tag) -> (Byte, Byte, Byte, Byte) {
 /// Convert a tag to a four-character string.
 pub fn Tag::to_string(self : Tag) -> String {
   let (b1, b2, b3, b4) = self.bytes()
-  let sb = StringBuilder(size_hint=4)
+  let sb = StringBuilder(capacity=4)
   sb
   ..write_char(b1.to_int().unsafe_to_char())
   ..write_char(b2.to_int().unsafe_to_char())
