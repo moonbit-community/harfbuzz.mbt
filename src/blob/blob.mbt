@@ -24,7 +24,7 @@ pub(all) enum MemoryMode {
 
 ///|
 #derive(Eq, Debug, ToJson)
-suberror BlobError {
+enum BlobError {
   OutOfBounds
 }
 

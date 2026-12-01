@@ -14,7 +14,7 @@
 
 ///|
 #derive(Eq, Debug, ToJson)
-suberror FontError {
+enum FontError {
   FaceTable(@face.FaceTableError)
   Parse(@sfnt.SfntError)
   Var(@ot_var.VarError)

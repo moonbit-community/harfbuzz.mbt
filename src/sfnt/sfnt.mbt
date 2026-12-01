@@ -14,7 +14,7 @@
 
 ///|
 #derive(Eq, Debug, ToJson)
-pub suberror SfntError {
+pub enum SfntError {
   UnexpectedEof
   InvalidFormat
   TableNotFound

@@ -14,7 +14,7 @@
 
 ///|
 #derive(Eq, Debug, ToJson)
-suberror SubsetError {
+enum SubsetError {
   Face(@face.FaceTableError)
   Sfnt(@sfnt.SfntError)
   Font(@font.FontError)

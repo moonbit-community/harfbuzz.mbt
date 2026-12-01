@@ -9,8 +9,10 @@ import {
 // Values
 
 // Errors
+
+// Types and methods
 #derive(Eq, @debug.Debug, @json.ToJson)
-pub suberror AatError {
+pub enum AatError {
   UnexpectedEof
   InvalidFormat
 }
@@ -19,7 +21,6 @@ pub fn AatError::not_equal(Self, Self) -> Bool
 pub fn AatError::to_json(Self) -> @json.Json
 pub fn AatError::to_repr(Self) -> @debug.Repr
 
-// Types and methods
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub struct Anchor {
   x : Int32

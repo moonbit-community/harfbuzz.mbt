@@ -11,15 +11,6 @@ import {
 // Values
 
 // Errors
-#derive(Eq, @debug.Debug, @json.ToJson)
-pub suberror OtLayoutError {
-  UnexpectedEof
-  InvalidFormat
-}
-pub fn OtLayoutError::equal(Self, Self) -> Bool
-pub fn OtLayoutError::not_equal(Self, Self) -> Bool
-pub fn OtLayoutError::to_json(Self) -> @json.Json
-pub fn OtLayoutError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
 #derive(Eq, @debug.Debug, @json.ToJson)
@@ -134,6 +125,16 @@ pub fn LookupList::not_equal(Self, Self) -> Bool
 pub fn LookupList::offsets(Self) -> ArrayView[Int32]
 pub fn LookupList::to_json(Self) -> @json.Json
 pub fn LookupList::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub enum OtLayoutError {
+  UnexpectedEof
+  InvalidFormat
+}
+pub fn OtLayoutError::equal(Self, Self) -> Bool
+pub fn OtLayoutError::not_equal(Self, Self) -> Bool
+pub fn OtLayoutError::to_json(Self) -> @json.Json
+pub fn OtLayoutError::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub struct PairAdjust {

@@ -14,7 +14,7 @@
 
 ///|
 #derive(Eq, Debug, ToJson)
-suberror FaceTableError {
+enum FaceTableError {
   TableNotFound
   TableError(@sfnt.SfntError)
   InvalidFaceIndex
