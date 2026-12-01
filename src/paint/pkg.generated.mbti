@@ -3,6 +3,7 @@ package "moonbit-community/harfbuzz/paint"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -11,6 +12,7 @@ pub let var_idx_none : UInt32
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Affine2x3 {
   xx : Int32
   yx : Int32
@@ -19,45 +21,49 @@ pub(all) struct Affine2x3 {
   dx : Int32
   dy : Int32
   var_idx_base : UInt32?
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn Affine2x3::equal(Self, Self) -> Bool
 pub fn Affine2x3::not_equal(Self, Self) -> Bool
-pub fn Affine2x3::to_json(Self) -> Json
+pub fn Affine2x3::to_json(Self) -> @json.Json
 pub fn Affine2x3::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct Color {
   r : Int32
   g : Int32
   b : Int32
   a : Int32
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn Color::equal(Self, Self) -> Bool
 pub fn Color::from_bgra(Int32, Int32, Int32, Int32) -> Self
 pub fn Color::not_equal(Self, Self) -> Bool
-pub fn Color::to_json(Self) -> Json
+pub fn Color::to_json(Self) -> @json.Json
 pub fn Color::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ColorLine {
   extend_mode : Int32
   stops : Array[ColorStop]
-} derive(Eq, @debug.Debug)
+}
 pub fn ColorLine::equal(Self, Self) -> Bool
 pub fn ColorLine::not_equal(Self, Self) -> Bool
-pub fn ColorLine::to_json(Self) -> Json
+pub fn ColorLine::to_json(Self) -> @json.Json
 pub fn ColorLine::to_repr(Self) -> @debug.Repr
-pub impl ToJson for ColorLine
+pub impl @json.ToJson for ColorLine
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ColorStop {
   offset : Int32
   palette_index : Int32
   alpha : Int32
   var_idx_base : UInt32?
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn ColorStop::equal(Self, Self) -> Bool
 pub fn ColorStop::not_equal(Self, Self) -> Bool
-pub fn ColorStop::to_json(Self) -> Json
+pub fn ColorStop::to_json(Self) -> @json.Json
 pub fn ColorStop::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) enum Paint {
   ColrLayers(Int32, Int32)
   Solid(Int32, Int32, UInt32?)
@@ -77,8 +83,8 @@ pub(all) enum Paint {
   Skew(Int32, Int32, UInt32?, Paint)
   SkewAroundCenter(Int32, Int32, Int32, Int32, UInt32?, Paint)
   Composite(Int32, Paint, Paint)
-} derive(ToJson, @debug.Debug)
-pub fn Paint::to_json(Self) -> Json
+}
+pub fn Paint::to_json(Self) -> @json.Json
 pub fn Paint::to_repr(Self) -> @debug.Repr
 
 // Type aliases

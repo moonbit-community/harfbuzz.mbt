@@ -3,6 +3,7 @@ package "moonbit-community/harfbuzz/draw"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -13,17 +14,18 @@ pub fn outline_recording_pen_get_funcs() -> DrawFuncs[Outline]
 // Errors
 
 // Types and methods
+#derive(@debug.Debug, @json.ToJson)
 pub struct DrawExtents {
   mut xmin : Double
   mut ymin : Double
   mut xmax : Double
   mut ymax : Double
-} derive(ToJson, @debug.Debug)
+}
 pub fn DrawExtents::add_point(Self, Double, Double) -> Unit
 pub fn DrawExtents::is_empty(Self) -> Bool
 pub fn DrawExtents::is_void(Self) -> Bool
 pub fn DrawExtents::new() -> Self
-pub fn DrawExtents::to_json(Self) -> Json
+pub fn DrawExtents::to_json(Self) -> @json.Json
 pub fn DrawExtents::to_repr(Self) -> @debug.Repr
 
 pub struct DrawFuncs[T] {
@@ -66,51 +68,55 @@ pub fn[T] DrawSession::move_to(Self[T], Double, Double) -> Unit
 pub fn[T] DrawSession::new(DrawFuncs[T], T) -> Self[T]
 pub fn[T] DrawSession::quadratic_to(Self[T], Double, Double, Double, Double) -> Unit
 
+#derive(@debug.Debug, @json.ToJson)
 pub struct DrawState {
   mut path_open : Bool
   mut path_start_x : Double
   mut path_start_y : Double
   mut current_x : Double
   mut current_y : Double
-} derive(ToJson, @debug.Debug)
+}
 pub fn DrawState::new() -> Self
-pub fn DrawState::to_json(Self) -> Json
+pub fn DrawState::to_json(Self) -> @json.Json
 pub fn DrawState::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.ToJson)
 pub struct Outline {
   points : Array[OutlinePoint]
   contours : Array[Int32]
-} derive(ToJson, @debug.Debug)
+}
 pub fn Outline::control_area(Self) -> Double
 pub fn Outline::embolden(Self, Double, Double, Double, Double) -> Unit
 pub fn Outline::new() -> Self
 pub fn[T] Outline::replay(Self, DrawFuncs[T], T) -> Unit
 pub fn Outline::reset(Self) -> Unit
 pub fn Outline::slant(Self, Double) -> Unit
-pub fn Outline::to_json(Self) -> Json
+pub fn Outline::to_json(Self) -> @json.Json
 pub fn Outline::to_repr(Self) -> @debug.Repr
 pub fn Outline::translate(Self, Double, Double) -> Unit
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct OutlinePoint {
   mut x : Double
   mut y : Double
   kind : OutlinePointKind
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn OutlinePoint::equal(Self, Self) -> Bool
 pub fn OutlinePoint::new(Double, Double, OutlinePointKind) -> Self
 pub fn OutlinePoint::not_equal(Self, Self) -> Bool
-pub fn OutlinePoint::to_json(Self) -> Json
+pub fn OutlinePoint::to_json(Self) -> @json.Json
 pub fn OutlinePoint::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub enum OutlinePointKind {
   MoveTo
   LineTo
   QuadraticTo
   CubicTo
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn OutlinePointKind::equal(Self, Self) -> Bool
 pub fn OutlinePointKind::not_equal(Self, Self) -> Bool
-pub fn OutlinePointKind::to_json(Self) -> Json
+pub fn OutlinePointKind::to_json(Self) -> @json.Json
 pub fn OutlinePointKind::to_repr(Self) -> @debug.Repr
 
 // Type aliases

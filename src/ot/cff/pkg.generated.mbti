@@ -4,6 +4,7 @@ package "moonbit-community/harfbuzz/ot/cff"
 import {
   "moonbit-community/harfbuzz/ot/var",
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -24,16 +25,18 @@ pub fn parse_cff2_index(BytesView, Int32) -> Result[CffIndex, CffError]
 pub fn parse_cff_dict(BytesView) -> Result[CffDict, CffError]
 
 // Errors
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub suberror CffError {
   UnexpectedEof
   InvalidFormat
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn CffError::equal(Self, Self) -> Bool
 pub fn CffError::not_equal(Self, Self) -> Bool
-pub fn CffError::to_json(Self) -> Json
+pub fn CffError::to_json(Self) -> @json.Json
 pub fn CffError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct Cff1Table {
   data : Bytes
   name_index : CffIndex
@@ -48,7 +51,7 @@ pub struct Cff1Table {
   private_size : Int32
   charset_offset : Int32
   charset_map : Map[Int32, Int32]?
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn Cff1Table::equal(Self, Self) -> Bool
 pub fn Cff1Table::glyph_bounds(Self, Int32) -> Result[CffBounds?, CffError]
 pub fn Cff1Table::glyph_count(Self) -> Int32
@@ -58,18 +61,20 @@ pub fn Cff1Table::not_equal(Self, Self) -> Bool
 pub fn Cff1Table::parse(BytesView) -> Result[Self, CffError]
 pub fn Cff1Table::seac_components(Self, Int32) -> Result[(Int32, Int32)?, CffError]
 pub fn Cff1Table::subset(Self, Array[Int32]) -> Result[Bytes, CffError]
-pub fn Cff1Table::to_json(Self) -> Json
+pub fn Cff1Table::to_json(Self) -> @json.Json
 pub fn Cff1Table::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct Cff2PrivateDict {
   local_subrs : CffIndex?
   ivs : Int32
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn Cff2PrivateDict::equal(Self, Self) -> Bool
 pub fn Cff2PrivateDict::not_equal(Self, Self) -> Bool
-pub fn Cff2PrivateDict::to_json(Self) -> Json
+pub fn Cff2PrivateDict::to_json(Self) -> @json.Json
 pub fn Cff2PrivateDict::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct Cff2Table {
   data : Bytes
   top_dict : CffDict
@@ -83,59 +88,63 @@ pub struct Cff2Table {
   vstore_offset : Int32
   top_dict_offset : Int32
   top_dict_size : Int32
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn Cff2Table::equal(Self, Self) -> Bool
 pub fn Cff2Table::glyph_bounds(Self, Int32, Array[Int32]) -> Result[CffBounds?, CffError]
 pub fn Cff2Table::glyph_count(Self) -> Int32
 pub fn Cff2Table::not_equal(Self, Self) -> Bool
 pub fn Cff2Table::parse(BytesView) -> Result[Self, CffError]
 pub fn Cff2Table::subset(Self, Array[Int32]) -> Result[Bytes, CffError]
-pub fn Cff2Table::to_json(Self) -> Json
+pub fn Cff2Table::to_json(Self) -> @json.Json
 pub fn Cff2Table::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct CffBounds {
   x_min : Double
   y_min : Double
   x_max : Double
   y_max : Double
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn CffBounds::equal(Self, Self) -> Bool
 pub fn CffBounds::not_equal(Self, Self) -> Bool
-pub fn CffBounds::to_json(Self) -> Json
+pub fn CffBounds::to_json(Self) -> @json.Json
 pub fn CffBounds::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct CffDict {
   entries : Map[Int32, Array[CffNumber]]
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn CffDict::entries_map(Self) -> Map[Int32, Array[CffNumber]]
 pub fn CffDict::equal(Self, Self) -> Bool
 pub fn CffDict::get_int(Self, Int32, index? : Int32) -> Int32?
 pub fn CffDict::get_numbers(Self, Int32) -> Array[CffNumber]?
 pub fn CffDict::get_real(Self, Int32, index? : Int32) -> Double?
 pub fn CffDict::not_equal(Self, Self) -> Bool
-pub fn CffDict::to_json(Self) -> Json
+pub fn CffDict::to_json(Self) -> @json.Json
 pub fn CffDict::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct CffIndex {
   count : Int32
   off_size : Int32
   offsets : Array[Int32]
   data : Bytes
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn CffIndex::byte_len(Self, Int32) -> Int32
 pub fn CffIndex::equal(Self, Self) -> Bool
 pub fn CffIndex::item_bytes(Self, Int32) -> Result[Bytes, CffError]
 pub fn CffIndex::not_equal(Self, Self) -> Bool
-pub fn CffIndex::to_json(Self) -> Json
+pub fn CffIndex::to_json(Self) -> @json.Json
 pub fn CffIndex::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub enum CffNumber {
   Int(Int32)
   Real(Double)
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn CffNumber::equal(Self, Self) -> Bool
 pub fn CffNumber::not_equal(Self, Self) -> Bool
-pub fn CffNumber::to_json(Self) -> Json
+pub fn CffNumber::to_json(Self) -> @json.Json
 pub fn CffNumber::to_repr(Self) -> @debug.Repr
 
 // Type aliases

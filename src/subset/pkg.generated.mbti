@@ -4,6 +4,7 @@ package "moonbit-community/harfbuzz/subset"
 import {
   "moonbit-community/harfbuzz/font",
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -22,34 +23,38 @@ pub let subset_data_suites : Array[SubsetDataSuite]
 pub fn subset_with_plan(@font.Font, SubsetPlan) -> Result[Bytes, SubsetError]
 
 // Errors
-type SubsetError derive(Eq, ToJson, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
+type SubsetError
 pub fn SubsetError::equal(Self, Self) -> Bool
 pub fn SubsetError::not_equal(Self, Self) -> Bool
-pub fn SubsetError::to_json(Self) -> Json
+pub fn SubsetError::to_json(Self) -> @json.Json
 pub fn SubsetError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(@debug.Debug, @json.ToJson)
 pub struct SubsetDataSuite {
   name : String
   definition : String
-} derive(ToJson, @debug.Debug)
-pub fn SubsetDataSuite::to_json(Self) -> Json
+}
+pub fn SubsetDataSuite::to_json(Self) -> @json.Json
 pub fn SubsetDataSuite::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.ToJson)
 pub struct SubsetInput {
   codepoints : Array[UInt32]
-} derive(ToJson, @debug.Debug)
+}
 pub fn SubsetInput::from_codepoints(Array[UInt32]) -> Self
-pub fn SubsetInput::to_json(Self) -> Json
+pub fn SubsetInput::to_json(Self) -> @json.Json
 pub fn SubsetInput::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.ToJson)
 pub struct SubsetPlan {
   glyphs : Array[UInt32]
   old_to_new : Array[Int32]
   codepoint_map : Array[(UInt32, Int32)]
   gsub_mask : Array[Bool]
-} derive(ToJson, @debug.Debug)
-pub fn SubsetPlan::to_json(Self) -> Json
+}
+pub fn SubsetPlan::to_json(Self) -> @json.Json
 pub fn SubsetPlan::to_repr(Self) -> @debug.Repr
 
 // Type aliases
