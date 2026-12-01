@@ -49,17 +49,18 @@ let post_standard_names : Array[String] = [
 ]
 
 ///|
+#derive(Eq, Debug)
 struct ExpectedGlyph {
   name : String
   cluster : Int32
   x_advance : Int32
   x_offset : Int32
   y_offset : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 fn bytes_to_ascii_string(bytes : Bytes) -> String {
-  let sb = StringBuilder(size_hint=bytes.length())
+  let sb = StringBuilder(capacity=bytes.length())
   for b in bytes {
     sb.write_char(b.to_char())
   }

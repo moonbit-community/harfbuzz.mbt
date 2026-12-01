@@ -14,9 +14,10 @@
 
 ///|
 /// Text direction with HarfBuzz-compatible numeric layout.
+#derive(Eq, Debug, ToJson)
 pub struct Direction {
   raw : UInt32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Unset direction.

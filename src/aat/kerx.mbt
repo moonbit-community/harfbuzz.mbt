@@ -25,69 +25,78 @@ let coverage_backwards = 0x10000000U
 let coverage_type_mask = 0xffU
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct KerxPair {
   left : UInt32
   right : UInt32
   value : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct KerxFormat1 {
   table : StateTable
   actions : Array[Int32]
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct KerxFormat2 {
   row_width : Int32
   left : LookupTable
   right : LookupTable
   values : Array[Int32]
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct KerxFormat4 {
   table : StateTable
   flags : UInt32
   actions : Array[Int32]
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct KerxFormat6 {
   row_index : LookupTable
   column_index : LookupTable
   values : Array[Int32]
   long_values : Bool
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct KerxAdjustment {
   x_advance : Int32
   y_advance : Int32
   x_offset : Int32
   y_offset : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct KerxSubtableHeader {
   coverage : UInt32
   tuple_count : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub enum KerxSubtable {
   Format0(KerxSubtableHeader, Array[KerxPair])
   Format1(KerxSubtableHeader, KerxFormat1)
   Format2(KerxSubtableHeader, KerxFormat2)
   Format4(KerxSubtableHeader, KerxFormat4)
   Format6(KerxSubtableHeader, KerxFormat6)
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct KerxTable {
   version : Int32
   subtables : Array[KerxSubtable]
-} derive(Debug, ToJson)
+}
 
 ///|
 fn coverage_type(coverage : UInt32) -> Int32 {

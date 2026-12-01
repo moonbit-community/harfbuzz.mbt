@@ -14,28 +14,32 @@
 
 ///|
 /// COLRv0 layer record.
+#derive(Eq, Debug, ToJson)
 pub struct ColrLayer {
   glyph_id : Int32
   color_index : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// COLRv0 base glyph record.
+#derive(Eq, Debug, ToJson)
 pub struct ColrBaseGlyph {
   glyph_id : Int32
   first_layer_index : Int32
   num_layers : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// COLRv1 base glyph -> paint record.
+#derive(Eq, Debug, ToJson)
 pub struct BaseGlyphPaintRecord {
   glyph_id : Int32
   paint_offset : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Clip box data (format 1 or 2).
+#derive(Eq, Debug, ToJson)
 pub struct ClipBox {
   format : Int32
   x_min : Int32
@@ -43,28 +47,31 @@ pub struct ClipBox {
   x_max : Int32
   y_max : Int32
   var_idx_base : @paint.VarIdx?
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Clip record for a glyph range.
+#derive(Eq, Debug, ToJson)
 pub struct ClipRecord {
   start_glyph_id : Int32
   end_glyph_id : Int32
   clip_box : ClipBox
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Clip list (format 1) for COLRv1.
+#derive(Eq, Debug, ToJson)
 pub struct ClipList {
   format : Int32
   records : Array[ClipRecord]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Clip extents for a glyph (y-bearing is y_max).
+#derive(Eq, Debug, ToJson)
 pub struct ClipExtents {
   x_bearing : Int32
   y_bearing : Int32
   width : Int32
   height : Int32
-} derive(Eq, Debug, ToJson)
+}

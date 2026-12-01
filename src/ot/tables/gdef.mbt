@@ -13,6 +13,7 @@
 // limitations under the License.
 
 ///|
+#derive(Debug, ToJson)
 pub struct GdefHeader {
   version : UInt32
   glyph_class_def_offset : Int32?
@@ -20,13 +21,14 @@ pub struct GdefHeader {
   lig_caret_list_offset : Int32?
   mark_attach_class_def_offset : Int32?
   mark_glyph_sets_def_offset : Int32?
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct GdefTable {
   data : BytesView
   header : GdefHeader
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn GdefTable::parse(blob : @blob.Blob) -> Result[GdefTable, OtLayoutError] {

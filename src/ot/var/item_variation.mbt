@@ -13,33 +13,37 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) struct VarRegionAxis {
   start_coord : Int32
   peak_coord : Int32
   end_coord : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) struct VarRegionList {
   axis_count : Int32
   region_count : Int32
   axes : Array[VarRegionAxis]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) struct VarData {
   item_count : Int32
   word_count : Int32
   long_words : Bool
   region_indices : Array[Int32]
   deltas : Bytes
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct ItemVariationStore {
   region_list : VarRegionList
   data_sets : Array[VarData]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 fn VarRegionAxis::evaluate(self : VarRegionAxis, coord : Int32) -> Double {

@@ -13,12 +13,13 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct DeltaSetIndexMap {
   map_count : Int32
   width : Int32
   inner_bit_count : Int32
   map_data : Bytes
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 fn parse_format0(

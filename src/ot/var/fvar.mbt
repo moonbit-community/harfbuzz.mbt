@@ -13,6 +13,7 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct AxisRecord {
   tag : @common.Tag
   min_value : Double
@@ -20,21 +21,23 @@ pub struct AxisRecord {
   max_value : Double
   flags : Int32
   name_id : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct InstanceRecord {
   subfamily_name_id : Int32
   flags : Int32
   coordinates : Array[Double]
   postscript_name_id : Int32?
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct FvarTable {
   axes : Array[AxisRecord]
   instances : Array[InstanceRecord]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 pub fn FvarTable::axes(self : FvarTable) -> ArrayView[AxisRecord] {

@@ -13,6 +13,7 @@
 // limitations under the License.
 
 ///|
+#derive(Debug, ToJson)
 pub struct AotsTestCase {
   font : String
   input : Array[UInt32]
@@ -20,4 +21,4 @@ pub struct AotsTestCase {
   feature_values : Array[Int32]
   no_positions : Bool
   no_advances : Bool
-} derive(Debug, ToJson)
+}

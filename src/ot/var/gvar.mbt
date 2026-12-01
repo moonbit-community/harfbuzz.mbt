@@ -13,6 +13,7 @@
 // limitations under the License.
 
 ///|
+#derive(Debug, ToJson)
 pub struct GvarTable {
   axis_count : Int32
   shared_tuple_count : Int32
@@ -22,7 +23,7 @@ pub struct GvarTable {
   data_offset : Int32
   offsets : Array[Int32]
   data : Bytes
-} derive(Debug, ToJson)
+}
 
 ///|
 fn parse_offsets(

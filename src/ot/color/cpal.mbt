@@ -14,6 +14,7 @@
 
 ///|
 /// CPAL color palette table.
+#derive(Debug, ToJson)
 pub struct CpalTable {
   version : Int32
   num_colors : Int32
@@ -24,7 +25,7 @@ pub struct CpalTable {
   palette_flags : Array[UInt32]?
   palette_labels : Array[Int32]?
   color_labels : Array[Int32]?
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parse CPAL table data.

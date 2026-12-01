@@ -14,17 +14,19 @@
 
 ///|
 /// Gasp range entry.
+#derive(Eq, Debug, ToJson)
 pub struct GaspRange {
   max_ppem : Int32
   behavior : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Parsed gasp table.
+#derive(Debug, ToJson)
 pub struct GaspTable {
   version : Int32
   ranges : Array[GaspRange]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parse gasp table bytes (version 0/1).

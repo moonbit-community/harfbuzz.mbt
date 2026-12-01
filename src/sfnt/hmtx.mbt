@@ -14,10 +14,11 @@
 
 ///|
 /// Parsed hmtx table (subset).
+#derive(Debug, ToJson)
 pub struct HmtxTable {
   advances : Array[Int32]
   lsbs : Array[Int32]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parse hmtx table bytes.

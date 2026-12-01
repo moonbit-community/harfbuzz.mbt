@@ -14,9 +14,10 @@
 
 ///|
 /// Parsed hhea table (subset).
+#derive(Eq, Debug, ToJson)
 pub struct HheaTable {
   number_of_hmetrics : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Parse hhea table bytes.

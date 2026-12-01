@@ -13,15 +13,17 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub enum CffNumber {
   Int(Int32)
   Real(Double)
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct CffDict {
   entries : Map[Int32, Array[CffNumber]]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 pub fn parse_cff_dict(data : BytesView) -> Result[CffDict, CffError] {

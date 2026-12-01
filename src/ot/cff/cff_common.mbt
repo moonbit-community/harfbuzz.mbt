@@ -13,10 +13,11 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub suberror CffError {
   UnexpectedEof
   InvalidFormat
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 fn read_u8_int(data : BytesView, offset : Int32) -> Result[Int32, CffError] {

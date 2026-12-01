@@ -13,20 +13,23 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct AvarMapping {
   from_raw : Int32
   to_raw : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct AvarSegmentMap {
   mappings : Array[AvarMapping]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct AvarTable {
   axes : Array[AvarSegmentMap]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 pub fn AvarTable::axis_count(self : AvarTable) -> Int32 {

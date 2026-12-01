@@ -14,11 +14,12 @@
 
 ///|
 /// Parsed ltag table.
+#derive(Debug, ToJson)
 pub struct LtagTable {
   version : Int32
   flags : Int32
   tags : Array[Bytes]
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn LtagTable::has_data(self : LtagTable) -> Bool {

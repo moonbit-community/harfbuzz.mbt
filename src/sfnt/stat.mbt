@@ -14,37 +14,41 @@
 
 ///|
 /// STAT design axis record.
+#derive(Eq, Debug, ToJson)
 pub struct StatAxisRecord {
   tag : @common.Tag
   name_id : Int32
   ordering : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Axis value record used by format 4.
+#derive(Eq, Debug, ToJson)
 pub struct AxisValueRecord {
   axis_index : Int32
   value : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Axis value table formats.
+#derive(Debug, ToJson)
 pub enum AxisValue {
   Format1(Int32, Int32, Int32, Int32)
   Format2(Int32, Int32, Int32, Int32, Int32, Int32)
   Format3(Int32, Int32, Int32, Int32, Int32)
   Format4(Int32, Int32, Array[AxisValueRecord])
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parsed STAT table.
+#derive(Debug, ToJson)
 pub struct StatTable {
   version : Int32
   design_axis_size : Int32
   design_axes : Array[StatAxisRecord]
   axis_values : Array[AxisValue]
   elided_fallback_name_id : Int32
-} derive(Debug, ToJson)
+}
 
 ///|
 fn read_fixed_16_16(

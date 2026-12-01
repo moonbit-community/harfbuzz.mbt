@@ -28,27 +28,31 @@ let subtable_type_noncontextual = 4
 let subtable_type_insertion = 5
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) struct NoncontextualSubtable {
   coverage_flags : Int32
   sub_feature_flags : UInt32
   lookup : LookupTable
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) struct StateEntry {
   new_state : Int32
   flags : Int32
   data1 : Int32
   data2 : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) enum ClassTable {
   Lookup(LookupTable)
   Array(UInt32, Array[Int32])
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) struct StateTable {
   n_classes : Int32
   class_table : ClassTable
@@ -56,30 +60,34 @@ pub(all) struct StateTable {
   entries : Array[StateEntry]
   state_array_offset : Int32
   extended : Bool
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) struct RearrangementSubtable {
   coverage_flags : Int32
   sub_feature_flags : UInt32
   table : StateTable
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) enum ContextualSubstitutions {
   Lookups(Array[LookupTable])
   Values(Int32, Array[UInt32])
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) struct ContextualSubtable {
   coverage_flags : Int32
   sub_feature_flags : UInt32
   table : StateTable
   substitutions : ContextualSubstitutions
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) struct LigatureSubtable {
   coverage_flags : Int32
   sub_feature_flags : UInt32
@@ -90,36 +98,40 @@ pub(all) struct LigatureSubtable {
   lig_action_offset : Int32
   component_offset_words : Int32
   ligature_offset : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) struct InsertionSubtable {
   coverage_flags : Int32
   sub_feature_flags : UInt32
   table : StateTable
   insertion_action : Array[UInt32]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) enum MorxSubtable {
   Noncontextual(NoncontextualSubtable)
   Rearrangement(RearrangementSubtable)
   Contextual(ContextualSubtable)
   Ligature(LigatureSubtable)
   Insertion(InsertionSubtable)
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct MorxTable {
   version : Int32
   subtables : Array[MorxSubtable]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct MortTable {
   version : Int32
   subtables : Array[MorxSubtable]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 fn coverage_flags_from(coverage : UInt32, extended : Bool) -> Int32 {

@@ -14,9 +14,10 @@
 
 ///|
 /// Control value table (cvt ) raw entries.
+#derive(Debug, ToJson)
 pub struct CvtTable {
   values : Array[Int32]
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn CvtTable::values(self : CvtTable) -> ArrayView[Int32] {

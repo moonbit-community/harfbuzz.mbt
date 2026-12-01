@@ -13,26 +13,30 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) struct LookupSegmentSingle {
   first : UInt32
   last : UInt32
   value : UInt32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) struct LookupSegmentArray {
   first : UInt32
   last : UInt32
   values : Array[UInt32]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) struct LookupSingle {
   glyph : UInt32
   value : UInt32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) enum LookupTable {
   Format0(Array[UInt32])
   Format2(Array[LookupSegmentSingle])
@@ -40,7 +44,7 @@ pub(all) enum LookupTable {
   Format6(Array[LookupSingle])
   Format8(UInt32, Array[UInt32])
   Format10(Int32, UInt32, Array[UInt32])
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 fn within_range(glyph : UInt32, first : UInt32, last : UInt32) -> Bool {

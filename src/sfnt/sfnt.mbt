@@ -13,26 +13,29 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub suberror SfntError {
   UnexpectedEof
   InvalidFormat
   TableNotFound
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Table directory entry.
+#derive(Eq, Debug, ToJson)
 pub struct TableRecord {
   tag : @common.Tag
   offset : Int32
   length : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// SFNT font directory.
+#derive(Debug, ToJson)
 pub struct Sfnt {
   blob : @blob.Blob
   records : Array[TableRecord]
-} derive(Debug, ToJson)
+}
 
 ///|
 fn read_u16(data : BytesView, offset : Int32) -> Result[UInt32, SfntError] {

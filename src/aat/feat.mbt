@@ -23,26 +23,29 @@ let feat_flag_index_mask = 0x00ff
 
 ///|
 /// Feature setting name record.
+#derive(Eq, Debug, ToJson)
 pub struct FeatSettingName {
   setting : Int32
   name_id : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Feature name record.
+#derive(Eq, Debug, ToJson)
 pub struct FeatFeatureName {
   feature : Int32
   name_id : Int32
   flags : Int32
   settings : Array[FeatSettingName]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Parsed feat table.
+#derive(Debug, ToJson)
 pub struct FeatTable {
   version : Int32
   features : Array[FeatFeatureName]
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn FeatTable::has_data(self : FeatTable) -> Bool {

@@ -14,18 +14,21 @@
 
 ///|
 /// Justification modification list.
+#derive(Debug, ToJson)
 pub struct JstfModList {
   indices : Array[Int32]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Justification max table (offsets to GPOS lookups).
+#derive(Debug, ToJson)
 pub struct JstfMax {
   lookup_offsets : Array[Int32]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Justification priority table.
+#derive(Debug, ToJson)
 pub struct JstfPriority {
   shrinkage_enable_gsub : JstfModList?
   shrinkage_disable_gsub : JstfModList?
@@ -37,43 +40,48 @@ pub struct JstfPriority {
   extension_enable_gpos : JstfModList?
   extension_disable_gpos : JstfModList?
   extension_jstf_max : JstfMax?
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Justification language system table.
+#derive(Debug, ToJson)
 pub struct JstfLangSys {
   priorities : Array[JstfPriority?]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Justification language system record.
+#derive(Debug, ToJson)
 pub struct JstfLangSysRecord {
   tag : @common.Tag
   lang_sys : JstfLangSys?
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Justification script table.
+#derive(Debug, ToJson)
 pub struct JstfScript {
   extender_glyphs : Array[Int32]
   default_lang_sys : JstfLangSys?
   lang_sys_records : Array[JstfLangSysRecord]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Justification script record.
+#derive(Debug, ToJson)
 pub struct JstfScriptRecord {
   tag : @common.Tag
   script : JstfScript?
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parsed JSTF table.
+#derive(Debug, ToJson)
 pub struct JstfTable {
   major_version : Int32
   minor_version : Int32
   scripts : Array[JstfScriptRecord]
-} derive(Debug, ToJson)
+}
 
 ///|
 fn parse_jstf_mod_list(

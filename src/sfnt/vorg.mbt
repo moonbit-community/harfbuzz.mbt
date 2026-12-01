@@ -14,19 +14,21 @@
 
 ///|
 /// VORG metric entry.
+#derive(Eq, Debug, ToJson)
 pub struct VorgMetric {
   glyph : Int32
   origin_y : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Parsed VORG table.
+#derive(Debug, ToJson)
 pub struct VorgTable {
   major_version : Int32
   minor_version : Int32
   default_origin_y : Int32
   metrics : Array[VorgMetric]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parse VORG table bytes.

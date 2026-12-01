@@ -14,19 +14,21 @@
 
 ///|
 /// Value record for GPOS adjustments.
+#derive(Eq, Debug, ToJson)
 pub struct ValueRecord {
   x_placement : Int32
   y_placement : Int32
   x_advance : Int32
   y_advance : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Pair adjustment result.
+#derive(Eq, Debug, ToJson)
 pub struct PairAdjust {
   first : ValueRecord
   second : ValueRecord
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 fn value_record_zero() -> ValueRecord {

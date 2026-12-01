@@ -14,21 +14,23 @@
 
 ///|
 /// Optical bounds record.
+#derive(Eq, Debug, ToJson)
 pub struct OpticalBounds {
   left : Int32
   top : Int32
   right : Int32
   bottom : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Parsed opbd table.
+#derive(Debug, ToJson)
 pub struct OpbdTable {
   version : Int32
   format : Int32
   lookup : LookupTable
   data : BytesView
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn OpbdTable::has_data(self : OpbdTable) -> Bool {

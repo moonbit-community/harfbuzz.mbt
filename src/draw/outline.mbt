@@ -14,20 +14,22 @@
 
 ///|
 /// Outline point types.
+#derive(Eq, Debug, ToJson)
 pub enum OutlinePointKind {
   MoveTo
   LineTo
   QuadraticTo
   CubicTo
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Outline point with type.
+#derive(Eq, Debug, ToJson)
 pub struct OutlinePoint {
   mut x : Double
   mut y : Double
   kind : OutlinePointKind
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 pub fn OutlinePoint::new(
@@ -56,10 +58,11 @@ fn OutlineVector::normalize_len(self : OutlineVector) -> Double {
 
 ///|
 /// Outline path container (points + contour end indices).
+#derive(Debug, ToJson)
 pub struct Outline {
   points : Array[OutlinePoint]
   contours : Array[Int32]
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn Outline::new() -> Outline {

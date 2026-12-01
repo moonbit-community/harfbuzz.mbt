@@ -13,11 +13,12 @@
 // limitations under the License.
 
 ///|
+#derive(Debug, ToJson)
 struct PointDelta {
   mut x : Double
   mut y : Double
   mut referenced : Bool
-} derive(Debug, ToJson)
+}
 
 ///|
 fn clone_points(points : Array[@sfnt.GlyphPoint]) -> Array[@sfnt.GlyphPoint] {

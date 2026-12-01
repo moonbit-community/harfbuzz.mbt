@@ -14,9 +14,10 @@
 
 ///|
 /// Parsed loca table (glyph offsets).
+#derive(Eq, Debug, ToJson)
 pub struct LocaTable {
   offsets : Array[Int32]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Parse loca table bytes.

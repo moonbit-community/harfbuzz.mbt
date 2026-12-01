@@ -14,26 +14,29 @@
 
 ///|
 /// Memory ownership mode for blob data.
+#derive(Eq, Debug, ToJson)
 pub(all) enum MemoryMode {
   Duplicate
   Readonly
   Writable
   ReadonlyMayMakeWritable
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 suberror BlobError {
   OutOfBounds
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Blob wraps binary data with a view range.
+#derive(Eq, Debug, ToJson)
 pub struct Blob {
   bytes : Bytes
   offset : Int32
   length : Int32
   mode : MemoryMode
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Create a blob from bytes.

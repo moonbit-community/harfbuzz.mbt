@@ -37,6 +37,7 @@ let op_fd_array : Int32 = 0x0C24
 let op_fd_select : Int32 = 0x0C25
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct Cff1Table {
   data : Bytes
   name_index : CffIndex
@@ -51,7 +52,7 @@ pub struct Cff1Table {
   private_size : Int32
   charset_offset : Int32
   charset_map : Map[Int32, Int32]?
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 pub fn Cff1Table::parse(data : BytesView) -> Result[Cff1Table, CffError] {

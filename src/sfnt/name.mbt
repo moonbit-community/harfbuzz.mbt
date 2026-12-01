@@ -14,19 +14,21 @@
 
 ///|
 /// Name record (string bytes in original encoding).
+#derive(Debug, ToJson)
 pub struct NameRecord {
   platform_id : Int32
   encoding_id : Int32
   language_id : Int32
   name_id : Int32
   value : Bytes
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parsed name table (subset).
+#derive(Debug, ToJson)
 pub struct NameTable {
   records : Array[NameRecord]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parse name table bytes (format 0/1; string decoding is caller's responsibility).

@@ -13,10 +13,11 @@
 // limitations under the License.
 
 ///|
+#derive(Debug, ToJson)
 pub struct CvarTable {
   version : Int32
   tuple_data : TupleVariationData
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn CvarTable::parse(

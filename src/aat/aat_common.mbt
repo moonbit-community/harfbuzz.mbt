@@ -13,10 +13,11 @@
 // limitations under the License.
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub suberror AatError {
   UnexpectedEof
   InvalidFormat
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 fn read_u16(data : BytesView, offset : Int32) -> Result[UInt32, AatError] {

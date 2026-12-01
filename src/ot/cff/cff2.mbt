@@ -34,12 +34,14 @@ let op_subrs_cff2 : Int32 = 0x13
 let op_vsindexdict_cff2 : Int32 = 0x16
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct Cff2PrivateDict {
   local_subrs : CffIndex?
   ivs : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct Cff2Table {
   data : Bytes
   top_dict : CffDict
@@ -53,7 +55,7 @@ pub struct Cff2Table {
   vstore_offset : Int32
   top_dict_offset : Int32
   top_dict_size : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 pub fn Cff2Table::parse(data : BytesView) -> Result[Cff2Table, CffError] {

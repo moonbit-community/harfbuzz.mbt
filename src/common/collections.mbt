@@ -65,7 +65,7 @@ pub fn CodepointSet::get_max(self : CodepointSet) -> UInt32 {
 
 ///|
 pub fn CodepointSet::add(self : CodepointSet, value : UInt32) -> Unit {
-  self.set.add(value)
+  self.set.insert(value)
 }
 
 ///|
@@ -74,7 +74,7 @@ pub fn CodepointSet::add_array(
   values : ArrayView[UInt32],
 ) -> Unit {
   for value in values {
-    self.set.add(value)
+    self.set.insert(value)
   }
 }
 
@@ -95,7 +95,7 @@ pub fn CodepointSet::add_sorted_array(
     prev = value
   }
   for value in values {
-    self.set.add(value)
+    self.set.insert(value)
   }
   true
 }
@@ -111,7 +111,7 @@ pub fn CodepointSet::add_range(
   }
   let mut value = first
   while true {
-    self.set.add(value)
+    self.set.insert(value)
     if value == last {
       break
     }
@@ -163,10 +163,10 @@ pub fn CodepointSet::union(
 ) -> CodepointSet {
   let merged = CodepointSet::new()
   for value in self.set.iter() {
-    merged.set.add(value)
+    merged.set.insert(value)
   }
   for value in other.set.iter() {
-    merged.set.add(value)
+    merged.set.insert(value)
   }
   merged
 }
@@ -178,7 +178,7 @@ pub fn CodepointSet::set_from(
 ) -> Unit {
   self.set.clear()
   for value in other.set.iter() {
-    self.set.add(value)
+    self.set.insert(value)
   }
 }
 
@@ -188,7 +188,7 @@ pub fn CodepointSet::union_in_place(
   other : CodepointSet,
 ) -> Unit {
   for value in other.set.iter() {
-    self.set.add(value)
+    self.set.insert(value)
   }
 }
 
@@ -228,7 +228,7 @@ pub fn CodepointSet::symmetric_difference_in_place(
     if self.set.contains(value) {
       to_remove.push(value)
     } else {
-      self.set.add(value)
+      self.set.insert(value)
     }
   }
   for value in to_remove {
@@ -244,7 +244,7 @@ pub fn CodepointSet::intersect(
   let out = CodepointSet::new()
   for value in self.set.iter() {
     if other.set.contains(value) {
-      out.set.add(value)
+      out.set.insert(value)
     }
   }
   out
@@ -258,7 +258,7 @@ pub fn CodepointSet::subtract(
   let out = CodepointSet::new()
   for value in self.set.iter() {
     if !other.set.contains(value) {
-      out.set.add(value)
+      out.set.insert(value)
     }
   }
   out

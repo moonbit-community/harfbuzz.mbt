@@ -14,22 +14,24 @@
 
 ///|
 /// Glyph bounding box from glyf header.
+#derive(Eq, Debug, ToJson)
 pub struct GlyphBounds {
   contours : Int32
   x_min : Int32
   y_min : Int32
   x_max : Int32
   y_max : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Outline point from glyf data.
+#derive(Debug, ToJson)
 pub struct GlyphPoint {
   mut x : Double
   mut y : Double
   flag : Int32
   mut is_end_point : Bool
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn GlyphPoint::new(
@@ -84,11 +86,13 @@ pub fn GlyphBounds::new(
 
 ///|
 /// Parsed glyf table (raw view).
+#derive(Debug, ToJson)
 pub struct GlyfTable {
   data : BytesView
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct CompositeComponent {
   glyph : Int32
   flags : Int32
@@ -103,7 +107,7 @@ pub struct CompositeComponent {
   is_anchored : Bool
   use_my_metrics : Bool
   scaled_offset : Bool
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parse glyf table from its blob.

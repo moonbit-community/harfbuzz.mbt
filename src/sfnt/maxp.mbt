@@ -14,9 +14,10 @@
 
 ///|
 /// Parsed maxp table (subset).
+#derive(Eq, Debug, ToJson)
 pub struct MaxpTable {
   num_glyphs : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Parse maxp table bytes.

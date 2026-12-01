@@ -26,21 +26,23 @@ let bsln_format3 = 3
 
 ///|
 /// Parsed bsln baseline data.
+#derive(Debug, ToJson)
 pub enum BslnData {
   Format0(Array[Int32])
   Format1(Array[Int32], LookupTable)
   Format2(Int32, Array[Int32])
   Format3(Int32, Array[Int32], LookupTable)
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Parsed bsln table.
+#derive(Debug, ToJson)
 pub struct BslnTable {
   version : Int32
   format : Int32
   default_baseline : Int32
   data : BslnData
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn BslnTable::has_data(self : BslnTable) -> Bool {

@@ -14,35 +14,40 @@
 
 ///|
 /// Glyph info entry.
+#derive(Eq, Debug, ToJson)
 pub struct GlyphInfo {
   codepoint : UInt32
   cluster : Int32
   unicode : UInt32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Glyph positioning data.
+#derive(Eq, Debug, ToJson)
 pub struct GlyphPosition {
   x_advance : Int32
   y_advance : Int32
   x_offset : Int32
   y_offset : Int32
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 struct FeatureValues {
   tag : @common.Tag
   values : Array[Int32]
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub suberror ShapeError {
   Font(@font.FontError)
   Layout(@ot_tables.OtLayoutError)
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Text buffer for shaping.
+#derive(Debug, ToJson)
 pub struct Buffer {
   mut infos : Array[GlyphInfo]
   mut positions : Array[GlyphPosition]
@@ -57,7 +62,7 @@ pub struct Buffer {
   mut preserve_default_ignorables : Bool
   mut remove_default_ignorables : Bool
   mut not_found_variation_selector : UInt32?
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Create an empty buffer.
