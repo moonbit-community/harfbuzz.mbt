@@ -14,7 +14,7 @@
 
 ///|
 #derive(Eq, Debug, ToJson)
-pub suberror ColorError {
+pub enum ColorError {
   UnexpectedEof
   InvalidFormat
   Var(@ot_var.VarError)

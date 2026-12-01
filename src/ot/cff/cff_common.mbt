@@ -14,7 +14,7 @@
 
 ///|
 #derive(Eq, Debug, ToJson)
-pub suberror CffError {
+pub enum CffError {
   UnexpectedEof
   InvalidFormat
 }

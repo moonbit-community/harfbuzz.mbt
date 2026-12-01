@@ -23,12 +23,6 @@ pub let subset_data_suites : Array[SubsetDataSuite]
 pub fn subset_with_plan(@font.Font, SubsetPlan) -> Result[Bytes, SubsetError]
 
 // Errors
-#derive(Eq, @debug.Debug, @json.ToJson)
-type SubsetError
-pub fn SubsetError::equal(Self, Self) -> Bool
-pub fn SubsetError::not_equal(Self, Self) -> Bool
-pub fn SubsetError::to_json(Self) -> @json.Json
-pub fn SubsetError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
 #derive(@debug.Debug, @json.ToJson)
@@ -38,6 +32,13 @@ pub struct SubsetDataSuite {
 }
 pub fn SubsetDataSuite::to_json(Self) -> @json.Json
 pub fn SubsetDataSuite::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+type SubsetError
+pub fn SubsetError::equal(Self, Self) -> Bool
+pub fn SubsetError::not_equal(Self, Self) -> Bool
+pub fn SubsetError::to_json(Self) -> @json.Json
+pub fn SubsetError::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug, @json.ToJson)
 pub struct SubsetInput {

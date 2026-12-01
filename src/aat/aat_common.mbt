@@ -14,7 +14,7 @@
 
 ///|
 #derive(Eq, Debug, ToJson)
-pub suberror AatError {
+pub enum AatError {
   UnexpectedEof
   InvalidFormat
 }

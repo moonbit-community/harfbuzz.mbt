@@ -14,7 +14,7 @@
 
 ///|
 #derive(Eq, Debug, ToJson)
-pub suberror OtLayoutError {
+pub enum OtLayoutError {
   UnexpectedEof
   InvalidFormat
 }

@@ -18,12 +18,6 @@ import {
 // Values
 
 // Errors
-#derive(Eq, @debug.Debug, @json.ToJson)
-type FontError
-pub fn FontError::equal(Self, Self) -> Bool
-pub fn FontError::not_equal(Self, Self) -> Bool
-pub fn FontError::to_json(Self) -> @json.Json
-pub fn FontError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
 #derive(@debug.Debug, @json.ToJson)
@@ -147,6 +141,13 @@ pub fn Font::vhea(Self) -> Result[@sfnt.VheaTable?, FontError]
 pub fn Font::vmtx(Self) -> Result[@sfnt.VmtxTable?, FontError]
 pub fn Font::vorg(Self) -> Result[@sfnt.VorgTable?, FontError]
 pub fn Font::vvar(Self) -> Result[@var.HvarTable?, FontError]
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+type FontError
+pub fn FontError::equal(Self, Self) -> Bool
+pub fn FontError::not_equal(Self, Self) -> Bool
+pub fn FontError::to_json(Self) -> @json.Json
+pub fn FontError::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug, @json.ToJson)
 type PointDelta

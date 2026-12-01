@@ -25,15 +25,6 @@ pub fn parse_cff2_index(BytesView, Int32) -> Result[CffIndex, CffError]
 pub fn parse_cff_dict(BytesView) -> Result[CffDict, CffError]
 
 // Errors
-#derive(Eq, @debug.Debug, @json.ToJson)
-pub suberror CffError {
-  UnexpectedEof
-  InvalidFormat
-}
-pub fn CffError::equal(Self, Self) -> Bool
-pub fn CffError::not_equal(Self, Self) -> Bool
-pub fn CffError::to_json(Self) -> @json.Json
-pub fn CffError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
 #derive(Eq, @debug.Debug, @json.ToJson)
@@ -122,6 +113,16 @@ pub fn CffDict::get_real(Self, Int32, index? : Int32) -> Double?
 pub fn CffDict::not_equal(Self, Self) -> Bool
 pub fn CffDict::to_json(Self) -> @json.Json
 pub fn CffDict::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub enum CffError {
+  UnexpectedEof
+  InvalidFormat
+}
+pub fn CffError::equal(Self, Self) -> Bool
+pub fn CffError::not_equal(Self, Self) -> Bool
+pub fn CffError::to_json(Self) -> @json.Json
+pub fn CffError::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub struct CffIndex {

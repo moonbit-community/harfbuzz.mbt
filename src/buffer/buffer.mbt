@@ -40,7 +40,7 @@ struct FeatureValues {
 
 ///|
 #derive(Eq, Debug, ToJson)
-pub suberror ShapeError {
+pub enum ShapeError {
   Font(@font.FontError)
   Layout(@ot_tables.OtLayoutError)
 }
