@@ -5,31 +5,35 @@ import {
   "moonbit-community/harfbuzz/ot/var",
   "moonbit-community/harfbuzz/paint",
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub suberror ColorError {
   UnexpectedEof
   InvalidFormat
   Var(@var.VarError)
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn ColorError::equal(Self, Self) -> Bool
 pub fn ColorError::not_equal(Self, Self) -> Bool
-pub fn ColorError::to_json(Self) -> Json
+pub fn ColorError::to_json(Self) -> @json.Json
 pub fn ColorError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct BaseGlyphPaintRecord {
   glyph_id : Int32
   paint_offset : Int32
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn BaseGlyphPaintRecord::equal(Self, Self) -> Bool
 pub fn BaseGlyphPaintRecord::not_equal(Self, Self) -> Bool
-pub fn BaseGlyphPaintRecord::to_json(Self) -> Json
+pub fn BaseGlyphPaintRecord::to_json(Self) -> @json.Json
 pub fn BaseGlyphPaintRecord::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct ClipBox {
   format : Int32
   x_min : Int32
@@ -37,61 +41,67 @@ pub struct ClipBox {
   x_max : Int32
   y_max : Int32
   var_idx_base : UInt32?
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn ClipBox::equal(Self, Self) -> Bool
 pub fn ClipBox::not_equal(Self, Self) -> Bool
-pub fn ClipBox::to_json(Self) -> Json
+pub fn ClipBox::to_json(Self) -> @json.Json
 pub fn ClipBox::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct ClipExtents {
   x_bearing : Int32
   y_bearing : Int32
   width : Int32
   height : Int32
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn ClipExtents::equal(Self, Self) -> Bool
 pub fn ClipExtents::not_equal(Self, Self) -> Bool
-pub fn ClipExtents::to_json(Self) -> Json
+pub fn ClipExtents::to_json(Self) -> @json.Json
 pub fn ClipExtents::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct ClipList {
   format : Int32
   records : Array[ClipRecord]
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn ClipList::equal(Self, Self) -> Bool
 pub fn ClipList::not_equal(Self, Self) -> Bool
-pub fn ClipList::to_json(Self) -> Json
+pub fn ClipList::to_json(Self) -> @json.Json
 pub fn ClipList::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct ClipRecord {
   start_glyph_id : Int32
   end_glyph_id : Int32
   clip_box : ClipBox
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn ClipRecord::equal(Self, Self) -> Bool
 pub fn ClipRecord::not_equal(Self, Self) -> Bool
-pub fn ClipRecord::to_json(Self) -> Json
+pub fn ClipRecord::to_json(Self) -> @json.Json
 pub fn ClipRecord::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct ColrBaseGlyph {
   glyph_id : Int32
   first_layer_index : Int32
   num_layers : Int32
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn ColrBaseGlyph::equal(Self, Self) -> Bool
 pub fn ColrBaseGlyph::not_equal(Self, Self) -> Bool
-pub fn ColrBaseGlyph::to_json(Self) -> Json
+pub fn ColrBaseGlyph::to_json(Self) -> @json.Json
 pub fn ColrBaseGlyph::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct ColrLayer {
   glyph_id : Int32
   color_index : Int32
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn ColrLayer::equal(Self, Self) -> Bool
 pub fn ColrLayer::not_equal(Self, Self) -> Bool
-pub fn ColrLayer::to_json(Self) -> Json
+pub fn ColrLayer::to_json(Self) -> @json.Json
 pub fn ColrLayer::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.ToJson)
 pub struct ColrTable {
   version : Int32
   base_glyphs : Array[ColrBaseGlyph]
@@ -102,7 +112,7 @@ pub struct ColrTable {
   var_idx_map : @var.DeltaSetIndexMap?
   var_store : @var.ItemVariationStore?
   data : BytesView
-} derive(ToJson, @debug.Debug)
+}
 pub fn ColrTable::clip_box_for_glyph(Self, Int32) -> ClipBox?
 pub fn ColrTable::clip_extents_for_glyph(Self, Int32, coords? : Array[Int32]) -> ClipExtents?
 pub fn ColrTable::glyph_layers(Self, Int32) -> Array[ColrLayer]?
@@ -112,7 +122,7 @@ pub fn ColrTable::layer_paint(Self, Int32) -> Result[@paint.Paint?, ColorError]
 pub fn ColrTable::paint_at(Self, Int32) -> Result[@paint.Paint, ColorError]
 pub fn ColrTable::paint_for_glyph(Self, Int32) -> Result[@paint.Paint?, ColorError]
 pub fn ColrTable::parse(BytesView) -> Result[Self, ColorError]
-pub fn ColrTable::to_json(Self) -> Json
+pub fn ColrTable::to_json(Self) -> @json.Json
 pub fn ColrTable::to_repr(Self) -> @debug.Repr
 pub fn ColrTable::var_instancer(Self, Array[Int32]) -> ColrVarInstancer
 pub fn ColrTable::walk_paint(Self, @paint.Paint, (@paint.Paint, Int32) -> Bool, max_depth? : Int32) -> Result[Int32, ColorError]
@@ -127,6 +137,7 @@ pub fn ColrVarInstancer::f16dot16(Self, Int32, UInt32?, Int32) -> Double
 pub fn ColrVarInstancer::f2dot14(Self, Int32, UInt32?, Int32) -> Double
 pub fn ColrVarInstancer::fword(Self, Int32, UInt32?, Int32) -> Double
 
+#derive(@debug.Debug, @json.ToJson)
 pub struct CpalTable {
   version : Int32
   num_colors : Int32
@@ -137,10 +148,10 @@ pub struct CpalTable {
   palette_flags : Array[UInt32]?
   palette_labels : Array[Int32]?
   color_labels : Array[Int32]?
-} derive(ToJson, @debug.Debug)
+}
 pub fn CpalTable::palette_colors(Self, Int32) -> Array[@paint.Color]
 pub fn CpalTable::parse(BytesView) -> Result[Self, ColorError]
-pub fn CpalTable::to_json(Self) -> Json
+pub fn CpalTable::to_json(Self) -> @json.Json
 pub fn CpalTable::to_repr(Self) -> @debug.Repr
 
 // Type aliases

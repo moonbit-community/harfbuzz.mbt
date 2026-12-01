@@ -6,6 +6,7 @@ import {
   "moonbit-community/harfbuzz/common",
   "moonbit-community/harfbuzz/font",
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -22,6 +23,7 @@ pub fn shape(@font.Font, @buffer.Buffer, shapers? : Array[String]) -> Result[Uni
 // Errors
 
 // Types and methods
+#derive(@debug.Debug, @json.ToJson)
 pub struct AotsTestCase {
   font : String
   input : Array[UInt32]
@@ -29,8 +31,8 @@ pub struct AotsTestCase {
   feature_values : Array[Int32]
   no_positions : Bool
   no_advances : Bool
-} derive(ToJson, @debug.Debug)
-pub fn AotsTestCase::to_json(Self) -> Json
+}
+pub fn AotsTestCase::to_json(Self) -> @json.Json
 pub fn AotsTestCase::to_repr(Self) -> @debug.Repr
 
 pub struct ShapePlan {
