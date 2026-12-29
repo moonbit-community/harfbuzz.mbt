@@ -63,8 +63,8 @@ jobs:
         working-directory: examples/js_svg
         run: |
           moon build --target js --release
-          node ../../scripts/check_demo.cjs
+          moon run --target wasm ../../scripts/check_demo.mbtx
           moon fmt && git diff --exit-code
       - name: Check extracted package
         if: matrix.os == 'ubuntu-latest'
-        run: python3 scripts/check_package.py
+        run: moon run --target native scripts/check_package.mbtx

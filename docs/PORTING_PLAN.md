@@ -96,12 +96,12 @@ Unicode data, variations, color/paint, and subsetting.
 - Reuse HarfBuzz generators where possible (`gen-ucd-table.py`, `gen-emoji-table.py`,
   `gen-tag-table.py`, `gen-*-table.py`).
 - For early phases, embed minimal static tables and replace with generated data later.
-- UCD tables are imported from `refs/harfbuzz/src/hb-ucd-table.hh` via `scripts/gen_ucd_table.py`
+- UCD tables are imported from `refs/harfbuzz/src/hb-ucd-table.hh` via `moon run --target native scripts/gen_ucd_table.mbtx`
   (regenerates `src/unicode/ucd_data.mbt`).
-- Emoji properties data is imported from Unicode emoji-data.txt via `scripts/gen_emoji_table.py`
+- Emoji properties data is imported from Unicode emoji-data.txt via `moon run --target native scripts/gen_emoji_table.mbtx`
   (regenerates `src/unicode/emoji_data.mbt`).
 - Modified combining class map is imported from `refs/harfbuzz/src/hb-unicode.{hh,cc}` via
-  `scripts/gen_modified_combining_class.py` (regenerates `src/unicode/modified_combining_class.mbt`).
+  `moon run --target native scripts/gen_modified_combining_class.mbtx` (regenerates `src/unicode/modified_combining_class.mbt`).
 
 ## Testing Plan
 - Expand unit tests for table parsing and layout application.

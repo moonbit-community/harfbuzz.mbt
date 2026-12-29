@@ -1,0 +1,174 @@
+----
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/env",
+  "moonbitlang/core/path",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+const EMOJI_DATA_URL : String = "https://www.unicode.org/Public/17.0.0/ucd/emoji/emoji-data.txt"
+
+///|
+const LICENSE_HEADER : String =
+  #|// Copyright 2026 International Digital Economy Academy
+  #|//
+  #|// Licensed under the Apache License, Version 2.0 (the "License");
+  #|// you may not use this file except in compliance with the License.
+  #|// You may obtain a copy of the License at
+  #|//
+  #|//     http://www.apache.org/licenses/LICENSE-2.0
+  #|//
+  #|// Unless required by applicable law or agreed to in writing, software
+  #|// distributed under the License is distributed on an "AS IS" BASIS,
+  #|// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  #|// See the License for the specific language governing permissions and
+  #|// limitations under the License.
+  #|
+
+///|
+let props : Array[(String, String)] = [
+  ("Emoji", "emoji_ranges"),
+  ("Emoji_Presentation", "emoji_presentation_ranges"),
+  ("Emoji_Modifier", "emoji_modifier_ranges"),
+  ("Emoji_Modifier_Base", "emoji_modifier_base_ranges"),
+  ("Emoji_Component", "emoji_component_ranges"),
+  ("Extended_Pictographic", "extended_pictographic_ranges"),
+]
+
+///|
+async fn find_root_dir() -> @path.Path {
+  for dir = @path.Path(@fs.realpath(".")) {
+    if @fs.exists(dir.join("moon.mod").to_string()) &&
+      @fs.exists(dir.join("scripts").to_string()) {
+      break dir
+    }
+    let parent = dir.dirname()
+    if parent == dir {
+      fail("Could not locate repository root containing moon.mod and scripts/")
+    }
+    continue parent
+  }
+}
+
+///|
+async fn load_emoji_data(local_path : String) -> (String, String) {
+  if @fs.exists(local_path) {
+    return (@fs.read_text(local_path), "scripts/emoji-data.txt")
+  }
+  let (resp, body) = @http.get(EMOJI_DATA_URL)
+  if resp.code != 200 {
+    fail("Failed to download \{EMOJI_DATA_URL}: HTTP \{resp.code}")
+  }
+  (body.text(), EMOJI_DATA_URL)
+}
+
+///|
+fn to_hex_upper(val : UInt32) -> String {
+  if val == 0U {
+    return "0"
+  }
+  let digits = "0123456789ABCDEF".to_array()
+  let rev : Array[Char] = []
+  let mut v = val
+  while v > 0U {
+    rev.push(digits[(v & 0xFU).reinterpret_as_int()])
+    v = v >> 4
+  }
+  let buf = StringBuilder()
+  for i = rev.length() - 1; i >= 0; i = i - 1 {
+    buf.write_char(rev[i])
+  }
+  buf.to_string()
+}
+
+///|
+fn strip_hash_comment(line : StringView) -> StringView {
+  match line.find("#") {
+    Some(idx) => line[:idx]
+    None => line
+  }
+}
+
+///|
+fn parse_ranges(text : String) -> Map[String, Array[(UInt32, UInt32)]] raise {
+  let ranges : Map[String, Array[(UInt32, UInt32)]] = Map([])
+  for entry in props {
+    ranges[entry.0] = []
+  }
+  for raw_line in text.split("\n") {
+    let line = strip_hash_comment(raw_line).trim()
+    if line.is_empty() {
+      continue
+    }
+    let fields : Array[String] = []
+    for part in line.split(";") {
+      fields.push(part.trim().to_owned())
+    }
+    if fields.length() < 2 {
+      continue
+    }
+    let rang = fields[0]
+    let prop = fields[1]
+    guard ranges.get(prop) is Some(lst) else { continue }
+    let (start, end) = match rang.find("..") {
+      Some(idx) => {
+        let s = @string.parse_uint(rang[:idx], radix=16)
+        let e = @string.parse_uint(rang[idx + 2:], radix=16)
+        (s, e)
+      }
+      None => {
+        let v = @string.parse_uint(rang, radix=16)
+        (v, v)
+      }
+    }
+    if lst.length() > 0 && lst[lst.length() - 1].1 + 1U == start {
+      let last_idx = lst.length() - 1
+      lst[last_idx] = (lst[last_idx].0, end)
+    } else {
+      lst.push((start, end))
+    }
+  }
+  ranges
+}
+
+///|
+fn main {
+  match @env.args()[1:] {
+    [] => ()
+    ["-h"] | ["--help"] => {
+      println("Usage: moon run --target native scripts/gen_emoji_table.mbtx")
+      println(
+        "Regenerates src/unicode/emoji_data.mbt from scripts/emoji-data.txt or Unicode UCD.",
+      )
+      return
+    }
+    _ => fail("Usage: moon run --target native scripts/gen_emoji_table.mbtx")
+  }
+  let root = find_root_dir()
+  let local_path = root.join("scripts").join("emoji-data.txt").to_string()
+  let out_path = root
+    .join("src")
+    .join("unicode")
+    .join("emoji_data.mbt")
+    .to_string()
+  let (text, source) = load_emoji_data(local_path)
+  let ranges = parse_ranges(text)
+  let out = StringBuilder()
+  out.write_string(LICENSE_HEADER)
+  out.write_string("\n///|\n/// Generated from \{source}.\n")
+  for entry in props {
+    let (prop, name) = entry
+    let values = ranges.get(prop).unwrap_or([])
+    out.write_string("\n///|\nlet \{name} : Array[(UInt32, UInt32)] = [\n")
+    for pair in values {
+      let start_hex = to_hex_upper(pair.0)
+      let end_hex = to_hex_upper(pair.1)
+      out.write_string("  (0x\{start_hex}U, 0x\{end_hex}U),\n")
+    }
+    out.write_string("]\n")
+  }
+  @fs.write_text(out_path, out.to_string(), create_mode=CreateOrTruncate)
+}

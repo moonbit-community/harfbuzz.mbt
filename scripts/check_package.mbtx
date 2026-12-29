@@ -1,0 +1,188 @@
+----
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/env",
+  "moonbitlang/core/path",
+}
+----
+
+///|
+async fn find_root_dir() -> @path.Path {
+  for dir = @path.Path(@fs.realpath(".")) {
+    if @fs.exists(dir.join("moon.mod").to_string()) &&
+      @fs.exists(dir.join("scripts").to_string()) {
+      break dir
+    }
+    let parent = dir.dirname()
+    if parent == dir {
+      fail("Could not locate repository root containing moon.mod and scripts/")
+    }
+    continue parent
+  }
+}
+
+///|
+fn parse_mod_version(mod_text : String) -> String raise {
+  for raw_line in mod_text.split("\n") {
+    let line = raw_line.trim()
+    if line.strip_prefix("version") is Some(rest) {
+      let rest = rest.trim()
+      if rest.strip_prefix("=") is Some(after_eq) {
+        let value = after_eq.trim()
+        if value.strip_prefix("\"") is Some(after_quote) {
+          if after_quote.strip_suffix("\"") is Some(ver) {
+            return ver.to_owned()
+          }
+        }
+      }
+    }
+  }
+  fail("Could not parse version from moon.mod")
+}
+
+///|
+async fn verify_extracted_package(
+  archive : String,
+  work : @path.Path,
+  version : String,
+) -> Unit {
+  let _ = @process.run(
+    "unzip",
+    ["-qq", "-t", archive],
+    stdout=Inherit,
+    stderr=Inherit,
+    accepted_exit_code=code => code == 0,
+  )
+  let list_result = @process.run(
+    "unzip",
+    ["-Z1", archive],
+    stdout=Collect,
+    stderr=Inherit,
+    accepted_exit_code=code => code == 0,
+  )
+  let list_text = list_result.stdout_text()
+  for raw_entry in list_text.split("\n") {
+    let name = raw_entry.trim().to_owned()
+    if name == "" {
+      continue
+    }
+    if name.contains("/_build/") ||
+      name.contains("/.git/") ||
+      name.has_prefix("_build/") ||
+      name.has_prefix(".git/") {
+      fail("Forbidden path found in package archive: \{name}")
+    }
+  }
+  let package_dir = work.join("package")
+  @fs.mkdir(package_dir.to_string(), recursive=true, allow_existing=true)
+  let _ = @process.run(
+    "unzip",
+    ["-qq", archive, "-d", package_dir.to_string()],
+    stdout=Inherit,
+    stderr=Inherit,
+    accepted_exit_code=code => code == 0,
+  )
+  let sample_file = package_dir
+    .join("src")
+    .join("paint")
+    .join("types.mbt")
+    .to_string()
+  if !@fs.exists(sample_file) || @fs.kind(sample_file) != Regular {
+    fail("Missing expected extracted file: src/paint/types.mbt")
+  }
+  let consumer_dir = work.join("consumer")
+  @fs.mkdir(consumer_dir.to_string(), recursive=true, allow_existing=true)
+  @fs.write_text(
+    work.join("moon.work").to_string(),
+    "members = [\"package\", \"consumer\"]\n",
+    create_mode=CreateOrTruncate,
+  )
+  @fs.write_text(
+    consumer_dir.join("moon.mod").to_string(),
+    "name = \"check/harfbuzz\"\nimport { \"moonbit-community/harfbuzz@\{version}\" }\n",
+    create_mode=CreateOrTruncate,
+  )
+  @fs.write_text(
+    consumer_dir.join("moon.pkg").to_string(),
+    (
+      #|import {
+      #|  "moonbit-community/harfbuzz/paint",
+      #|  "moonbit-community/harfbuzz/buffer",
+      #|  "moonbit-community/harfbuzz/common",
+      #|  "moonbit-community/harfbuzz/shape",
+      #|}
+      #|
+    ),
+    create_mode=CreateOrTruncate,
+  )
+  @fs.write_text(
+    consumer_dir.join("consumer_test.mbt").to_string(),
+    (
+      #|///|
+      #|test "published gradient serialization and shaping plan" {
+      #|  let gradient : @paint.ColorLine = { extend_mode: 2, stops: [] }
+      #|  assert_eq(Json(gradient), { "extend": 2, "stops": [] })
+      #|  let buffer = @buffer.Buffer::new()
+      #|  buffer.set_script(@common.script_latin)
+      #|  buffer.set_language(@common.Language::from_string("en"))
+      #|  buffer.set_direction(@common.direction_ltr)
+      #|  let plan = @shape.ShapePlan::from_buffer(buffer, shapers=["ot"])
+      #|  assert_eq(plan.shaper, "ot")
+      #|}
+      #|
+    ),
+    create_mode=CreateOrTruncate,
+  )
+  let consumer_env = @env.get_env_vars()
+  consumer_env.remove("MOON_WORK")
+  for target in ["wasm", "wasm-gc", "js", "native"] {
+    let _ = @process.run(
+      "moon",
+      ["test", "--target", target],
+      cwd=consumer_dir.to_string(),
+      inherit_env=false,
+      extra_env=consumer_env,
+      stdout=Inherit,
+      stderr=Inherit,
+      accepted_exit_code=code => code == 0,
+    )
+  }
+  println("Extracted archive consumer passed on all four targets.")
+}
+
+///|
+fn main {
+  match @env.args()[1:] {
+    [] => ()
+    ["-h"] | ["--help"] => {
+      println("Usage: moon run --target native scripts/check_package.mbtx")
+      println(
+        "Exercise a fresh consumer against the exact Mooncakes package contents.",
+      )
+      return
+    }
+    _ => fail("Usage: moon run --target native scripts/check_package.mbtx")
+  }
+  let root = find_root_dir()
+  let version = parse_mod_version(
+    @fs.read_text(root.join("moon.mod").to_string()),
+  )
+  let _ = @process.run(
+    "moon",
+    ["package"],
+    cwd=root.to_string(),
+    extra_env={ "MOON_WORK": "off" },
+    stdout=Inherit,
+    stderr=Inherit,
+    accepted_exit_code=code => code == 0,
+  )
+  let archive = root
+    .join("_build")
+    .join("publish")
+    .join("moonbit-community-harfbuzz-\{version}.zip")
+    .to_string()
+  let tmp = @fs.tmpdir(prefix="harfbuzz-package-")
+  defer @fs.remove(tmp, recursive=true, allow_missing=true)
+  verify_extracted_package(archive, @path.Path(tmp), version)
+}
