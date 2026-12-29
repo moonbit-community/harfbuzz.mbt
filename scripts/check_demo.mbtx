@@ -1,0 +1,102 @@
+----
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/path",
+}
+----
+
+///|
+fn is_word_char(ch : Char) -> Bool {
+  (ch >= 'a' && ch <= 'z') ||
+  (ch >= 'A' && ch <= 'Z') ||
+  (ch >= '0' && ch <= '9') ||
+  ch == '_'
+}
+
+///|
+/// Extracts `src="..."` values from `<script ...>` tags, matching
+/// `/<script\b[^>]*\bsrc="([^"]+)"/g`.
+fn find_script_srcs(html : String) -> Array[String] {
+  let chars = html.to_array()
+  let n = chars.length()
+  let results : Array[String] = []
+  let mut i = 0
+  while i + 7 <= n {
+    if chars[i] == '<' &&
+      chars[i + 1] == 's' &&
+      chars[i + 2] == 'c' &&
+      chars[i + 3] == 'r' &&
+      chars[i + 4] == 'i' &&
+      chars[i + 5] == 'p' &&
+      chars[i + 6] == 't' &&
+      (i + 7 == n || !is_word_char(chars[i + 7])) {
+      let mut j = i + 7
+      while j < n && chars[j] != '>' {
+        j += 1
+      }
+      // Search inside chars[i + 7 .. j] for `\bsrc="([^"]+)"`
+      let mut k = i + 7
+      while k + 5 <= j {
+        let prev_ok = k == i + 7 || !is_word_char(chars[k - 1])
+        if prev_ok &&
+          chars[k] == 's' &&
+          chars[k + 1] == 'r' &&
+          chars[k + 2] == 'c' &&
+          chars[k + 3] == '=' &&
+          chars[k + 4] == '"' {
+          let start = k + 5
+          let mut end = start
+          while end < j && chars[end] != '"' {
+            end += 1
+          }
+          if end < j && end > start {
+            let buf = StringBuilder()
+            for idx in start..<end {
+              buf.write_char(chars[idx])
+            }
+            results.push(buf.to_string())
+            break
+          }
+        }
+        k += 1
+      }
+      i = if j < n { j + 1 } else { n }
+    } else {
+      i += 1
+    }
+  }
+  results
+}
+
+///|
+fn main {
+  match @env.args()[1:] {
+    [] => ()
+    ["-h"] | ["--help"] => {
+      println("Usage: moon run --target wasm ../../scripts/check_demo.mbtx")
+      println(
+        "Run from examples/js_svg after building the release JS demo to verify external script assets exist.",
+      )
+      return
+    }
+    _ => fail("Usage: moon run --target wasm ../../scripts/check_demo.mbtx")
+  }
+  let html = @fs.read_text("index.html")
+  let scripts = find_script_srcs(html)
+  if scripts.is_empty() {
+    fail("The demo has no external script")
+  }
+  for src in scripts {
+    let asset = @path.Path(src).resolve().to_string()
+    let is_file = if @fs.exists(asset) {
+      @fs.kind(asset) == Regular
+    } else {
+      false
+    }
+    if !is_file {
+      fail("Missing demo script: \{src}")
+    }
+    println("Demo script exists: \{src}")
+  }
+}

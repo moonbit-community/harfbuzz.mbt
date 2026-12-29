@@ -1,0 +1,366 @@
+----
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/path",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+const LICENSE_HEADER : String =
+  #|// Copyright 2026 International Digital Economy Academy
+  #|//
+  #|// Licensed under the Apache License, Version 2.0 (the "License");
+  #|// you may not use this file except in compliance with the License.
+  #|// You may obtain a copy of the License at
+  #|//
+  #|//     http://www.apache.org/licenses/LICENSE-2.0
+  #|//
+  #|// Unless required by applicable law or agreed to in writing, software
+  #|// distributed under the License is distributed on an "AS IS" BASIS,
+  #|// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  #|// See the License for the specific language governing permissions and
+  #|// limitations under the License.
+  #|
+
+///|
+async fn find_root_dir() -> @path.Path {
+  for dir = @path.Path(@fs.realpath(".")) {
+    if @fs.exists(dir.join("moon.mod").to_string()) &&
+      @fs.exists(dir.join("scripts").to_string()) {
+      break dir
+    }
+    let parent = dir.dirname()
+    if parent == dir {
+      fail("Could not locate repository root containing moon.mod and scripts/")
+    }
+    continue parent
+  }
+}
+
+///|
+fn strip_c_comments(text : String) -> String {
+  let chars = text.to_array()
+  let n = chars.length()
+  let out = StringBuilder()
+  let mut i = 0
+  while i < n {
+    if i + 1 < n && chars[i] == '/' && chars[i + 1] == '*' {
+      i += 2
+      while i + 1 < n && !(chars[i] == '*' && chars[i + 1] == '/') {
+        i += 1
+      }
+      if i + 1 < n {
+        i += 2
+      } else {
+        i = n
+      }
+    } else if i + 1 < n && chars[i] == '/' && chars[i + 1] == '/' {
+      i += 2
+      while i < n && chars[i] != '\n' {
+        i += 1
+      }
+    } else {
+      out.write_char(chars[i])
+      i += 1
+    }
+  }
+  out.to_string()
+}
+
+///|
+fn split_tokens(body : String) -> Array[String] {
+  let tokens : Array[String] = []
+  let current = StringBuilder()
+  let mut depth = 0
+  for ch in body {
+    let ch = if ch == '\n' || ch == '\r' { ' ' } else { ch }
+    if ch == '(' {
+      depth += 1
+      current.write_char(ch)
+    } else if ch == ')' {
+      if depth > 0 {
+        depth -= 1
+      }
+      current.write_char(ch)
+    } else if ch == ',' && depth == 0 {
+      let token = current.to_string().trim().to_owned()
+      if token != "" {
+        tokens.push(token)
+      }
+      current.reset()
+    } else {
+      current.write_char(ch)
+    }
+  }
+  let tail = current.to_string().trim().to_owned()
+  if tail != "" {
+    tokens.push(tail)
+  }
+  tokens
+}
+
+///|
+fn parse_array(text : String, name : String) -> Array[String] raise {
+  if !text.contains(name) {
+    fail("array \{name} not found")
+  }
+  let header_re = @string.Regex(
+    "\{name}\\[[0-9]+\\][ \\t\\r\\n]*=[ \\t\\r\\n]*\\{",
+  )
+  guard header_re.execute(text) is Some(header_match) else {
+    fail("array \{name} header not found")
+  }
+  let rest = header_match.after().to_owned()
+  guard rest.find("};") is Some(end_idx) else {
+    fail("array \{name} end not found")
+  }
+  let body = strip_c_comments(rest[:end_idx].to_owned())
+  split_tokens(body)
+}
+
+///|
+fn to_u64(token : String) -> UInt64 raise {
+  let token = token.trim().to_owned()
+  if token.strip_prefix("0x") is Some(hex) {
+    @string.parse_uint64(hex, radix=16)
+  } else if token.strip_prefix("0X") is Some(hex) {
+    @string.parse_uint64(hex, radix=16)
+  } else {
+    @string.parse_uint64(token, radix=10)
+  }
+}
+
+///|
+fn encode3(a : UInt64, b : UInt64, c : UInt64) -> UInt64 {
+  ((a & 0x1FFFFFUL) << 42) | ((b & 0x1FFFFFUL) << 21) | (c & 0x1FFFFFUL)
+}
+
+///|
+fn encode3_11_7_14(a : UInt64, b : UInt64, c : UInt64) -> UInt64 {
+  ((a & 0x07FFUL) << 21) | ((b & 0x007FUL) << 14) | (c & 0x3FFFUL)
+}
+
+///|
+fn parse_three_args(tok : String) -> (UInt64, UInt64, UInt64) raise {
+  guard tok.find("(") is Some(lparen) else {
+    fail("missing '(' in token: \{tok}")
+  }
+  guard tok.rev_find(")") is Some(rparen) else {
+    fail("missing ')' in token: \{tok}")
+  }
+  let inner = tok[lparen + 1:rparen].to_owned()
+  let parts : Array[String] = []
+  for part in inner.split(",") {
+    parts.push(part.trim().to_owned())
+  }
+  if parts.length() != 3 {
+    fail("expected 3 args in token: \{tok}")
+  }
+  (to_u64(parts[0]), to_u64(parts[1]), to_u64(parts[2]))
+}
+
+///|
+fn parse_dm2_tokens(tokens : Array[String]) -> Array[UInt64] raise {
+  let out : Array[UInt64] = []
+  for raw in tokens {
+    let tok = raw.trim().to_owned()
+    if tok.has_prefix("HB_CODEPOINT_ENCODE3_11_7_14") {
+      let (a, b, c) = parse_three_args(tok)
+      out.push(encode3_11_7_14(a, b, c))
+    } else if tok.has_prefix("HB_CODEPOINT_ENCODE3") {
+      let (a, b, c) = parse_three_args(tok)
+      out.push(encode3(a, b, c))
+    } else {
+      out.push(to_u64(tok))
+    }
+  }
+  out
+}
+
+///|
+fn hex_padded(val : UInt64, width : Int32) -> String {
+  let digits = "0123456789ABCDEF".to_array()
+  let rev : Array[Char] = []
+  let mut v = val
+  while v > 0UL || rev.length() < width {
+    rev.push(digits[(v & 0xFUL).to_int()])
+    v = v >> 4
+  }
+  let buf = StringBuilder()
+  buf.write_string("0x")
+  for i = rev.length() - 1; i >= 0; i = i - 1 {
+    buf.write_char(rev[i])
+  }
+  buf.to_string()
+}
+
+///|
+fn format_list(
+  values : Array[String],
+  indent~ : String = "  ",
+  per_line~ : Int32 = 12,
+) -> String {
+  let out = StringBuilder()
+  let mut i = 0
+  while i < values.length() {
+    if i > 0 {
+      out.write_char('\n')
+    }
+    out.write_string(indent)
+    let end = if i + per_line < values.length() {
+      i + per_line
+    } else {
+      values.length()
+    }
+    for j in i..<end {
+      if j > i {
+        out.write_string(", ")
+      }
+      out.write_string(values[j])
+    }
+    out.write_char(',')
+    i = end
+  }
+  out.to_string()
+}
+
+///|
+fn format_u64_hex(values : Array[UInt64], width : Int32) -> String {
+  let tokens : Array[String] = []
+  for v in values {
+    tokens.push(hex_padded(v, width))
+  }
+  format_list(tokens)
+}
+
+///|
+fn format_u64_dec(values : Array[UInt64]) -> String {
+  let tokens : Array[String] = []
+  for v in values {
+    tokens.push(v.to_string())
+  }
+  format_list(tokens)
+}
+
+///|
+fn format_i32_dec(values : Array[Int32]) -> String {
+  let tokens : Array[String] = []
+  for v in values {
+    tokens.push(v.to_string())
+  }
+  format_list(tokens)
+}
+
+///|
+fn script_name_to_common(token : String) -> String raise {
+  let token = token.trim().to_owned()
+  guard token.strip_prefix("HB_SCRIPT_") is Some(rest) else {
+    fail("unexpected script token: \{token}")
+  }
+  let name = rest.to_owned().to_lower()
+  "@common.script_\{name}"
+}
+
+///|
+fn main {
+  let mut src_override : String? = None
+  let mut out_override : String? = None
+  let args = @env.args()[1:]
+  let mut idx = 0
+  while idx < args.length() {
+    match args[idx] {
+      "-h" | "--help" => {
+        println(
+          "Usage: moon run --target native scripts/gen_ucd_table.mbtx [--src FILE] [--out FILE]",
+        )
+        println(
+          "Generates src/unicode/ucd_data.mbt from refs/harfbuzz/src/hb-ucd-table.hh.",
+        )
+        return
+      }
+      "--src" if idx + 1 < args.length() => {
+        src_override = Some(args[idx + 1])
+        idx += 2
+      }
+      "--out" if idx + 1 < args.length() => {
+        out_override = Some(args[idx + 1])
+        idx += 2
+      }
+      arg => fail("Unknown argument: \{arg}")
+    }
+  }
+  let root = find_root_dir()
+  let src_path = match src_override {
+    Some(p) => p
+    None =>
+      root
+      .join("refs")
+      .join("harfbuzz")
+      .join("src")
+      .join("hb-ucd-table.hh")
+      .to_string()
+  }
+  let out_path = match out_override {
+    Some(p) => p
+    None => root.join("src").join("unicode").join("ucd_data.mbt").to_string()
+  }
+  let text = @fs.read_text(src_path)
+  let sc_values : Array[String] = []
+  for t in parse_array(text, "_hb_ucd_sc_map") {
+    sc_values.push(script_name_to_common(t))
+  }
+  let dm1_p0 : Array[UInt64] = []
+  for t in parse_array(text, "_hb_ucd_dm1_p0_map") {
+    dm1_p0.push(to_u64(t))
+  }
+  let dm1_p2 : Array[UInt64] = []
+  for t in parse_array(text, "_hb_ucd_dm1_p2_map") {
+    dm1_p2.push(to_u64(t))
+  }
+  let dm2_u32 = parse_dm2_tokens(parse_array(text, "_hb_ucd_dm2_u32_map"))
+  let dm2_u64 = parse_dm2_tokens(parse_array(text, "_hb_ucd_dm2_u64_map"))
+  let u8_vals : Array[UInt64] = []
+  for t in parse_array(text, "_hb_ucd_u8") {
+    u8_vals.push(to_u64(t))
+  }
+  let u16_vals : Array[UInt64] = []
+  for t in parse_array(text, "_hb_ucd_u16") {
+    u16_vals.push(to_u64(t))
+  }
+  let i16_vals : Array[Int32] = []
+  for t in parse_array(text, "_hb_ucd_i16") {
+    i16_vals.push(@string.parse_int(t.trim()))
+  }
+  let out = StringBuilder()
+  out.write_string(LICENSE_HEADER)
+  out.write_string(
+    "\n///|\n/// Generated from refs/harfbuzz/src/hb-ucd-table.hh.\n\n",
+  )
+  out.write_string("///|\nlet ucd_sc_map : Array[@common.Script] = [\n")
+  out.write_string(format_list(sc_values))
+  out.write_string("\n]\n\n")
+  out.write_string("///|\nlet ucd_dm1_p0 : Array[UInt16] = [\n")
+  out.write_string(format_u64_hex(dm1_p0, 4))
+  out.write_string("\n]\n\n")
+  out.write_string("///|\nlet ucd_dm1_p2 : Array[UInt16] = [\n")
+  out.write_string(format_u64_hex(dm1_p2, 4))
+  out.write_string("\n]\n\n")
+  out.write_string("///|\nlet ucd_dm2_u32 : Array[UInt32] = [\n")
+  out.write_string(format_u64_hex(dm2_u32, 8))
+  out.write_string("\n]\n\n")
+  out.write_string("///|\nlet ucd_dm2_u64 : Array[UInt64] = [\n")
+  out.write_string(format_u64_hex(dm2_u64, 16))
+  out.write_string("\n]\n\n")
+  out.write_string("///|\nlet ucd_u8 : Bytes = [\n")
+  out.write_string(format_u64_dec(u8_vals))
+  out.write_string("\n]\n\n")
+  out.write_string("///|\nlet ucd_u16 : Array[UInt16] = [\n")
+  out.write_string(format_u64_hex(u16_vals, 4))
+  out.write_string("\n]\n\n")
+  out.write_string("///|\nlet ucd_i16 : Array[Int16] = [\n")
+  out.write_string(format_i32_dec(i16_vals))
+  out.write_string("\n]\n")
+  @fs.write_text(out_path, out.to_string(), create_mode=CreateOrTruncate)
+}

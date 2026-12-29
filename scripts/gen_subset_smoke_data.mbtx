@@ -1,0 +1,603 @@
+----
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/path",
+  "moonbitlang/core/set",
+}
+----
+
+///|
+const SUPPORTED_PROFILE : String = "default.txt"
+
+///|
+const MAX_MAP_BYTES : Int32 = 225_000
+
+///|
+const MAX_LITERAL_PARTS : Int32 = 8_000
+
+///|
+const BYTES_PER_CHUNK : Int32 = 30
+
+///|
+const LICENSE_HEADER : String =
+  #|// Copyright 2026 International Digital Economy Academy
+  #|//
+  #|// Licensed under the Apache License, Version 2.0 (the "License");
+  #|// you may not use this file except in compliance with the License.
+  #|// You may obtain a copy of the License at
+  #|//
+  #|//     http://www.apache.org/licenses/LICENSE-2.0
+  #|//
+  #|// Unless required by applicable law or agreed to in writing, software
+  #|// distributed under the License is distributed on an "AS IS" BASIS,
+  #|// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  #|// See the License for the specific language governing permissions and
+  #|// limitations under the License.
+  #|
+
+///|
+let skip_subsets : @set.Set[String] = @set.Set::from_array(["*", "no-unicodes"])
+
+///|
+let skip_suites : @set.Set[String] = @set.Set::from_array([
+  "cff-japanese.tests", "colr.tests", "colr_glyphs.tests", "colr_with_components.tests",
+  "colrv1.tests", "full-font.tests", "japanese.tests", "layout.duplicate_features.tests",
+  "layout.gdef-attachlist.tests", "layout.gdef.glyphset.tests", "layout.gdef.tests",
+  "layout.gpos8.amiri.tests", "layout.khmer.tests", "layout.notonastaliqurdu.tests",
+  "layout.tinos.tests", "layout.unsorted_featurelist.tests", "layout.tests", "post.tests",
+  "variable.tests",
+])
+
+///|
+let suite_font_allow : Map[String, @set.Set[String]] = {
+  "basics.tests": @set.Set::from_array(["Roboto-Regular.abc.ttf"]),
+}
+
+///|
+struct ParsedSuite {
+  fonts : Array[String]
+  profiles : Array[String]
+  subsets : Array[String]
+  instances : Array[String]
+  options : Array[String]
+  iup_options : Array[String]
+}
+
+///|
+async fn find_root_dir() -> @path.Path {
+  for dir = @path.Path(@fs.realpath(".")) {
+    if @fs.exists(dir.join("moon.mod").to_string()) &&
+      @fs.exists(dir.join("scripts").to_string()) {
+      break dir
+    }
+    let parent = dir.dirname()
+    if parent == dir {
+      fail("Could not locate repository root containing moon.mod and scripts/")
+    }
+    continue parent
+  }
+}
+
+///|
+fn hex_nibble_lower(n : Int32) -> Char {
+  let digits = "0123456789abcdef".to_array()
+  digits[n]
+}
+
+///|
+fn to_hex_upper(val : Int32) -> String {
+  if val == 0 {
+    return "0"
+  }
+  let digits = "0123456789ABCDEF".to_array()
+  let rev : Array[Char] = []
+  let mut v = val
+  while v > 0 {
+    rev.push(digits[v & 0xF])
+    v = v >> 4
+  }
+  let buf = StringBuilder()
+  for i = rev.length() - 1; i >= 0; i = i - 1 {
+    buf.write_char(rev[i])
+  }
+  buf.to_string()
+}
+
+///|
+fn bytes_literal_parts(data : Bytes) -> Array[String] {
+  if data.length() == 0 {
+    return ["b\"\""]
+  }
+  let parts : Array[String] = []
+  let mut offset = 0
+  while offset < data.length() {
+    let end = if offset + BYTES_PER_CHUNK < data.length() {
+      offset + BYTES_PER_CHUNK
+    } else {
+      data.length()
+    }
+    let buf = StringBuilder()
+    buf.write_string("b\"")
+    for i in offset..<end {
+      let b = data[i].to_int()
+      buf.write_string("\\x")
+      buf.write_char(hex_nibble_lower((b >> 4) & 0xF))
+      buf.write_char(hex_nibble_lower(b & 0xF))
+    }
+    buf.write_char('"')
+    parts.push(buf.to_string())
+    offset = end
+  }
+  parts
+}
+
+///|
+fn chunk_entries(
+  entries : Array[(String, Bytes)],
+  max_bytes : Int32,
+) -> Array[Array[(String, Bytes)]] {
+  let chunks : Array[Array[(String, Bytes)]] = []
+  let mut current : Array[(String, Bytes)] = []
+  let mut current_size = 0
+  for entry in entries {
+    let size = entry.1.length()
+    if !current.is_empty() && current_size + size > max_bytes {
+      chunks.push(current)
+      current = []
+      current_size = 0
+    }
+    current.push(entry)
+    current_size += size
+  }
+  if !current.is_empty() {
+    chunks.push(current)
+  }
+  chunks
+}
+
+///|
+fn emit_map_parts(
+  out : StringBuilder,
+  prefix : String,
+  entries : Array[(String, Bytes)],
+) -> Unit {
+  let chunks = chunk_entries(entries, MAX_MAP_BYTES)
+  for index, chunk in chunks {
+    let values : Array[(String, Array[String])] = []
+    for entry_index, entry in chunk {
+      let (key, data) = entry
+      let mut parts = bytes_literal_parts(data)
+      if parts.length() > MAX_LITERAL_PARTS {
+        let references : Array[String] = []
+        let mut start = 0
+        let mut piece = 0
+        while start < parts.length() {
+          let end = if start + MAX_LITERAL_PARTS < parts.length() {
+            start + MAX_LITERAL_PARTS
+          } else {
+            parts.length()
+          }
+          let name = "\{prefix}_part_\{index}_entry_\{entry_index}_\{piece}"
+          references.push("\{name}()")
+          out.write_string("///|\nfn \{name}() -> Bytes {\n  concat_bytes([\n")
+          for i in start..<end {
+            out.write_string("    \{parts[i]},\n")
+          }
+          out.write_string("  ])\n}\n\n")
+          start = end
+          piece += 1
+        }
+        parts = references
+      }
+      values.push((key, parts))
+    }
+    out.write_string(
+      "///|\nfn \{prefix}_part_\{index}() -> Map[String, Bytes] {\n  {\n",
+    )
+    for item in values {
+      let (key, parts) = item
+      if parts.length() == 1 {
+        out.write_string("    \"\{key}\": \{parts[0]},\n")
+      } else {
+        out.write_string("    \"\{key}\": concat_bytes([\n")
+        for part in parts {
+          out.write_string("      \{part},\n")
+        }
+        out.write_string("    ]),\n")
+      }
+    }
+    out.write_string("  }\n}\n\n")
+  }
+  out.write_string(
+    "///|\nlet \{prefix} : Map[String, Bytes] = merge_byte_maps([\n",
+  )
+  for index in 0..<chunks.length() {
+    out.write_string("  \{prefix}_part_\{index}(),\n")
+  }
+  out.write_string("])\n\n")
+}
+
+///|
+fn parse_suite(definition : String) -> ParsedSuite raise {
+  let fonts : Array[String] = []
+  let profiles : Array[String] = []
+  let subsets : Array[String] = []
+  let instances : Array[String] = []
+  let options : Array[String] = []
+  let iup_options : Array[String] = []
+  let mut current : Array[String]? = None
+  for raw in definition.split("\n") {
+    let line = raw.trim().to_owned()
+    if line == "" || line.has_prefix("#") {
+      continue
+    }
+    match line {
+      "FONTS:" => current = Some(fonts)
+      "PROFILES:" => current = Some(profiles)
+      "SUBSETS:" => current = Some(subsets)
+      "INSTANCES:" => current = Some(instances)
+      "OPTIONS:" => current = Some(options)
+      "IUP_OPTIONS:" => current = Some(iup_options)
+      _ =>
+        match current {
+          Some(dst) => dst.push(line)
+          None => fail("Failed to parse test suite file.")
+        }
+    }
+  }
+  { fonts, profiles, subsets, instances, options, iup_options, }
+}
+
+///|
+fn split_stem_ext(name : String) -> (String, String) {
+  match name.rev_find(".") {
+    Some(idx) if idx > 0 => (name[:idx].to_owned(), name[idx:].to_owned())
+    _ => (name, "")
+  }
+}
+
+///|
+fn unicodes(subset : String) -> String {
+  if subset == "*" {
+    return "all"
+  }
+  if subset == "no-unicodes" {
+    return "no-unicodes"
+  }
+  if subset.has_prefix("U+") {
+    return subset.replace_all(old="U+", new="")
+  }
+  let buf = StringBuilder()
+  let mut first = true
+  for ch in subset {
+    if !first {
+      buf.write_char(',')
+    }
+    first = false
+    buf.write_string(to_hex_upper(ch.to_int()))
+  }
+  buf.to_string()
+}
+
+///|
+fn expected_name(
+  font_name : String,
+  profile_name : String,
+  subset : String,
+) -> String {
+  let (font_base, font_ext) = split_stem_ext(font_name)
+  let (profile_base, _) = split_stem_ext(profile_name)
+  let unicode_str = unicodes(subset)
+  "\{font_base}.\{profile_base}.\{unicode_str}\{font_ext}"
+}
+
+///|
+async fn filter_suite(
+  expected_dir : @path.Path,
+  suite_name : String,
+  parsed : ParsedSuite,
+) -> ParsedSuite? {
+  if skip_suites.contains(suite_name) {
+    return None
+  }
+  if !parsed.instances.is_empty() ||
+    !parsed.options.is_empty() ||
+    !parsed.iup_options.is_empty() {
+    return None
+  }
+  if !parsed.profiles.contains(SUPPORTED_PROFILE) {
+    return None
+  }
+  let fonts = match suite_font_allow.get(suite_name) {
+    Some(allowed) => {
+      let filtered : Array[String] = []
+      for font in parsed.fonts {
+        if allowed.contains(font) {
+          filtered.push(font)
+        }
+      }
+      filtered
+    }
+    None => parsed.fonts
+  }
+  if fonts.is_empty() {
+    return None
+  }
+  let (suite_base, _) = split_stem_ext(suite_name)
+  let subsets : Array[String] = []
+  for subset in parsed.subsets {
+    if skip_subsets.contains(subset) {
+      continue
+    }
+    let mut missing = false
+    for font_name in fonts {
+      let expected_path = expected_dir
+        .join(suite_base)
+        .join(expected_name(font_name, SUPPORTED_PROFILE, subset))
+        .to_string()
+      if !@fs.exists(expected_path) {
+        missing = true
+        break
+      }
+    }
+    if !missing {
+      subsets.push(subset)
+    }
+  }
+  if subsets.is_empty() {
+    return None
+  }
+  Some({
+    fonts,
+    profiles: [SUPPORTED_PROFILE],
+    subsets,
+    instances: [],
+    options: [],
+    iup_options: [],
+  })
+}
+
+///|
+fn is_all_ascii(s : String) -> Bool {
+  for ch in s {
+    if ch.to_int() >= 128 {
+      return false
+    }
+  }
+  true
+}
+
+///|
+fn encode_non_ascii_subset(subset : String) -> String {
+  let buf = StringBuilder()
+  let mut first = true
+  for ch in subset {
+    if !first {
+      buf.write_char(',')
+    }
+    first = false
+    buf.write_string("U+")
+    buf.write_string(to_hex_upper(ch.to_int()))
+  }
+  buf.to_string()
+}
+
+///|
+async fn emit(data_dir : @path.Path, out_path : String) -> Unit {
+  let tests_dir = data_dir.join("tests")
+  let fonts_dir = data_dir.join("fonts")
+  let expected_dir = data_dir.join("expected")
+  let suites : Array[(String, ParsedSuite)] = []
+  let fonts_needed : @set.Set[String] = @set.Set([])
+  let expected_needed : Map[String, String] = Map([])
+  let mut case_count = 0
+  let suite_names = @fs.readdir(tests_dir.to_string())
+  suite_names.sort_by((a, b) => a.lexical_compare(b))
+  for suite_name in suite_names {
+    if !suite_name.has_suffix(".tests") {
+      continue
+    }
+    let definition = @fs.read_text(tests_dir.join(suite_name).to_string())
+    let parsed = parse_suite(definition)
+    guard filter_suite(expected_dir, suite_name, parsed) is Some(filtered) else {
+      continue
+    }
+    suites.push((suite_name, filtered))
+    let (suite_base, _) = split_stem_ext(suite_name)
+    for font_name in filtered.fonts {
+      fonts_needed.insert(font_name)
+      for profile_name in filtered.profiles {
+        for subset in filtered.subsets {
+          let expected_file = expected_name(font_name, profile_name, subset)
+          let expected_path = expected_dir
+            .join(suite_base)
+            .join(expected_file)
+            .to_string()
+          if !@fs.exists(expected_path) {
+            fail("expected file missing: \{expected_path}")
+          }
+          let key = "\{suite_base}/\{expected_file}"
+          expected_needed[key] = expected_path
+          case_count += 1
+        }
+      }
+    }
+  }
+  let out = StringBuilder()
+  out.write_string(LICENSE_HEADER)
+  out.write_string(
+    (
+      #|
+      #|///|
+      #|/// Generated by scripts/gen_subset_smoke_data.mbtx; do not edit.
+      #|#derive(Debug, ToJson)
+      #|pub struct SubsetDataSuite {
+      #|  name : String
+      #|  definition : String
+      #|}
+      #|
+      #|///|
+      #|pub let subset_data_suites : Array[SubsetDataSuite] = [
+      #|
+    ),
+  )
+  for item in suites {
+    let (suite_name, parsed) = item
+    let def_lines : Array[String] = []
+    def_lines.push("FONTS:")
+    for f in parsed.fonts {
+      def_lines.push(f)
+    }
+    def_lines.push("")
+    def_lines.push("PROFILES:")
+    for p in parsed.profiles {
+      def_lines.push(p)
+    }
+    def_lines.push("")
+    def_lines.push("SUBSETS:")
+    for subset in parsed.subsets {
+      if is_all_ascii(subset) {
+        def_lines.push(subset)
+      } else {
+        def_lines.push(encode_non_ascii_subset(subset))
+      }
+    }
+    def_lines.push("")
+    out.write_string("  {\n")
+    out.write_string("    name: \"\{suite_name}\",\n")
+    out.write_string("    definition: (\n")
+    for def_line in def_lines {
+      out.write_string("      #|\{def_line}\n")
+    }
+    out.write_string("    ),\n")
+    out.write_string("  },\n")
+  }
+  out.write_string("]\n\n")
+  out.write_string(
+    (
+      #|///|
+      #|fn concat_bytes(parts : Array[Bytes]) -> Bytes {
+      #|  if parts.is_empty() {
+      #|    b""
+      #|  } else {
+      #|    let mut total = 0
+      #|    for part in parts {
+      #|      total = total + part.length()
+      #|    }
+      #|    let out : Array[Byte] = Array::make(total, 0)
+      #|    let mut offset = 0
+      #|    for part in parts {
+      #|      for b in part {
+      #|        out[offset] = b
+      #|        offset = offset + 1
+      #|      }
+      #|    }
+      #|    Bytes::from_array(out)
+      #|  }
+      #|}
+      #|
+      #|///|
+      #|fn merge_byte_maps(parts : Array[Map[String, Bytes]]) -> Map[String, Bytes] {
+      #|  let out : Map[String, Bytes] = Map([])
+      #|  for part in parts {
+      #|    for key, value in part {
+      #|      out[key] = value
+      #|    }
+      #|  }
+      #|  out
+      #|}
+      #|
+    ),
+  )
+  out.write_string(
+    "\n///|\npub let subset_data_case_count : Int32 = \{case_count}\n\n",
+  )
+  let sorted_fonts = fonts_needed.to_array()
+  sorted_fonts.sort_by((a, b) => a.lexical_compare(b))
+  let font_entries : Array[(String, Bytes)] = []
+  for font_name in sorted_fonts {
+    let data = @fs.read_binary(fonts_dir.join(font_name).to_string())
+    font_entries.push((font_name, data))
+  }
+  emit_map_parts(out, "subset_data_fonts", font_entries)
+  out.write_string(
+    (
+      #|///|
+      #|pub fn subset_data_font_bytes(name : String) -> Bytes? {
+      #|  subset_data_fonts.get(name)
+      #|}
+      #|
+      #|
+    ),
+  )
+  let sorted_keys : Array[String] = []
+  for key, _ in expected_needed {
+    sorted_keys.push(key)
+  }
+  sorted_keys.sort_by((a, b) => a.lexical_compare(b))
+  let expected_entries : Array[(String, Bytes)] = []
+  for key in sorted_keys {
+    let path = expected_needed[key]
+    let data = @fs.read_binary(path)
+    expected_entries.push((key, data))
+  }
+  emit_map_parts(out, "subset_data_expected", expected_entries)
+  out.write_string(
+    (
+      #|///|
+      #|pub fn subset_data_expected_bytes(name : String) -> Bytes? {
+      #|  subset_data_expected.get(name)
+      #|}
+      #|
+    ),
+  )
+  @fs.write_text(out_path, out.to_string(), create_mode=CreateOrTruncate)
+}
+
+///|
+fn main {
+  let mut data_dir_override : String? = None
+  let mut out_override : String? = None
+  let args = @env.args()[1:]
+  let mut idx = 0
+  while idx < args.length() {
+    match args[idx] {
+      "-h" | "--help" => {
+        println(
+          "Usage: moon run --target native scripts/gen_subset_smoke_data.mbtx [--data-dir DIR] [--out FILE]",
+        )
+        println(
+          "Generates src/subset/subset_data_gen.mbt from HarfBuzz subset test fixtures.",
+        )
+        return
+      }
+      "--data-dir" if idx + 1 < args.length() => {
+        data_dir_override = Some(args[idx + 1])
+        idx += 2
+      }
+      "--out" if idx + 1 < args.length() => {
+        out_override = Some(args[idx + 1])
+        idx += 2
+      }
+      arg => fail("Unknown argument: \{arg}")
+    }
+  }
+  let root = find_root_dir()
+  let data_dir = match data_dir_override {
+    Some(d) => @path.Path(d)
+    None =>
+      root
+      .join("refs")
+      .join("harfbuzz")
+      .join("test")
+      .join("subset")
+      .join("data")
+  }
+  let out_path = match out_override {
+    Some(p) => p
+    None =>
+      root.join("src").join("subset").join("subset_data_gen.mbt").to_string()
+  }
+  emit(data_dir, out_path)
+}

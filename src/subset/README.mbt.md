@@ -92,11 +92,11 @@ The subset data harness in `src/subset/subset_data_test.mbt` exercises
 fixtures from `refs/harfbuzz/test/subset/data`.
 Current exclusions:
 
-- Suites skipped in `scripts/gen_subset_smoke_data.py` (`SKIP_SUITES`), mostly
+- Suites skipped in `scripts/gen_subset_smoke_data.mbtx` (`skip_suites`), mostly
   covering layout-heavy or variable-font cases not yet supported by the subset
   data harness.
 - Subsets with `*` or `no-unicodes`, and cases with non-default `OPTIONS`.
-- `basics.tests` is limited to `Roboto-Regular.abc.ttf` (see `SUITE_FONT_ALLOW`).
+- `basics.tests` is limited to `Roboto-Regular.abc.ttf` (see `suite_font_allow`).
 
 ## Usage
 
